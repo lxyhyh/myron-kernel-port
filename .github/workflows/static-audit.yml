@@ -1,0 +1,42 @@
+name: static-audit
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch vendor overlay
+        run: bash scripts/fetch-vendor.sh
+
+      - name: Page size audit
+        run: |
+          mkdir -p reports
+          python3 scripts/scan-page-size.py > reports/page-size.md
+          cat reports/page-size.md
+
+      - name: Vendor inventory
+        run: bash scripts/vendor-inventory.sh > reports/vendor-inventory.md
+
+      - name: Check patch series against base
+        env:
+          KERNEL_TARBALL_URL: https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.tar.xz
+        run: |
+          bash scripts/fetch-base.sh
+          bash scripts/apply-series.sh --check
+
+      - name: Upload audit reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-reports
+          path: reports/

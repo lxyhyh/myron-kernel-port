@@ -1,0 +1,74 @@
+name: kernel-build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build-${{ matrix.pages }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        pages: [ 4k, 16k ]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain and build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential bc bison flex libssl-dev libelf-dev \
+            python3 xz-utils curl ca-certificates dwarves cpio kmod
+          if curl -fsSL https://apt.llvm.org/llvm.sh -o /tmp/llvm.sh; then
+            sudo bash /tmp/llvm.sh 21 || true
+          fi
+          if [ -d /usr/lib/llvm-21/bin ]; then
+            echo '/usr/lib/llvm-21/bin' >> "$GITHUB_PATH"
+          fi
+          clang --version | head -1
+
+      - name: Fetch Linux base
+        env:
+          KERNEL_TARBALL_URL: https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.tar.xz
+        run: bash scripts/fetch-base.sh
+
+      - name: Apply patch series
+        run: bash scripts/apply-series.sh --apply
+
+      - name: Configure (${{ matrix.pages }})
+        run: bash scripts/build-config.sh ${{ matrix.pages }} --ci --resolve
+
+      - name: Verify page size setting
+        run: |
+          CFG="out/config-${{ matrix.pages }}.resolved.config"
+          if [ "${{ matrix.pages }}" = "16k" ]; then WANT=CONFIG_ARM64_16K_PAGES; else WANT=CONFIG_ARM64_4K_PAGES; fi
+          grep -q "^${WANT}=y" "$CFG" || {
+            echo "::error::页大小配置不符: $CFG";
+            grep -E 'CONFIG_ARM64_(4K|16K|64K)_PAGES|CONFIG_ARM64_VA_BITS=' "$CFG";
+            exit 1;
+          }
+          grep -E 'CONFIG_ARM64_(4K|16K|64K)_PAGES|CONFIG_ARM64_VA_BITS=' "$CFG"
+
+      - name: Build Image
+        run: |
+          cd "trees/linux-$(sed 's/^v//' configs/base-version)"
+          make -j"$(nproc)" ARCH=arm64 LLVM=1 Image 2>&1 | tee "../../build-${{ matrix.pages }}.log"
+
+      - name: Upload build outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-${{ matrix.pages }}
+          if-no-files-found: warn
+          path: |
+            trees/linux-7.3/arch/arm64/boot/Image
+            out/config-${{ matrix.pages }}.resolved.config
+            build-${{ matrix.pages }}.log
