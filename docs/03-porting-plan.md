@@ -29,8 +29,8 @@
 
 ### P1 主线构建基线（CI 验证）
 用设备实际配置转换出 4K/16K 两套 `.config`，在 GitHub Actions 交叉编译 `Image`。
-验收：两条流水线出日志，失败项写进报告。
-注意：这**只证明主线能被这套配置编译**，不含任何厂商驱动。
+验收：两条流水线出日志，失败项写进报告；另有 `boot-smoke` 在 QEMU(TCG) 里启动并审计串口日志。
+注意：这**只证明主线能被这套配置编译/在虚拟机上启动**，不含任何厂商驱动，也不代表真机能用。
 
 ### P2 Android 兼容层
 需要的补丁（按优先级）：binder、dma-buf heaps、vendor hooks（`ANDROID_VENDOR_HOOKS`）、`ANDROID_BINDERFS`、ashmem 替代（合并进 mainline 的 `memfd`/dmabuf）、`CONFIG_ANDROID_*` Kconfig。

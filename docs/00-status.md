@@ -9,7 +9,7 @@
 3. **厂商源码拉取**：小米 `myron-w-oss` 分支，2401 文件 / 35MB，提交 eb876f2。
 4. **配置基础**：设备实际内核配置导出为 `configs/myron-6.12-stock.4k.config`（8162 行）。
 5. **页大小盘点**：厂商 overlay 里 1121 处 PAGE_SIZE、59 处硬编码 4096，分类报告由 `scripts/scan-page-size.py` 生成。
-6. **工程化**：源码拉取、配置拼装、升级报告、静态审计脚本；GitHub Actions 在云端做 4K/16K 交叉编译。
+6. **工程化**：源码拉取、配置拼装、升级报告、静态审计脚本；GitHub Actions 在云端做 4K/16K 交叉编译，并在 QEMU(TCG) 里做启动冒烟（串口出现 BOOT_TEST_OK 且无 panic 才算过）。
 
 ## 未完成（以及为什么）
 
@@ -19,7 +19,8 @@
 | Qualcomm 驱动基座 | CodeLinaro `clo/la/kernel/msm-6.12` 需要授权账号，公开不可得 |
 | Android 平台补丁（binder、dmabuf heaps 等） | 主线 v7.3 不含；Google 的 android-mainline 仍停在 6.18-rc6 |
 | 408 个预编译模块的替换 | 必须用完整厂商源码重编，当前源码不完整 |
-| 可刷镜像 / 开机验证 | 用户要求本地不编译、不测试；且缺完整源码 |
+| 可刷镜像 / 开机验证 | 用户要求本地不编译、不测试；且缺完整厂商机产物 |
+| CI 实际跑通 | 工作流已提交并触发，但 GitHub 托管 runner 一直未分配（排队 10~30 分钟不启动），当前没有运行日志 |
 
 ## 下一步建议的顺序
 
