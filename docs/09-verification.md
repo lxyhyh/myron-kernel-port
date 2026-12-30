@@ -23,7 +23,14 @@
 | boot-smoke | 编译后在 QEMU(TCG) 启动，串口出现 BOOT_TEST_OK 且无 panic 才通过 | 已触发，排队中 |
 | static-audit | 页大小扫描、厂商盘点、补丁可应用性 | 已触发，排队中 |
 
-> 截至本记录时间，GitHub Actions 的 runner 一直未分配（多次排队 10~30 分钟未启动，旧的排队任务已取消）。这是基础设施排队，不是工作流配置错误；网络恢复/队列空闲后可在 Actions 页面手动 re-run。
+> **原因已查明（2026-12-31 05:55 补记）**：不是工作流配置问题，也不是 GitHub 自动取消，而是 GitHub 官方故障：
+>
+> - 状态页 `githubstatus.com`：整体 `Partially Degraded Service`，Actions `degraded_performance`；
+> - 故障事件 **"Run start delays for Actions runners"**，开始时间 `2026-12-30T20:05:27Z`，最后更新 `21:27:37Z`："We have identified a cause for the delayed GitHub Actions runner assignments and we are rolling out a mitigation."
+> - 我们的运行在 21:15~21:56Z 创建，全部落在故障窗口内，runner 分配被积压；同一账号其他仓库 12-29 的 Actions 正常运行，证明账号与仓库设置无问题；job 的 `labels` 为 `ubuntu-24.04`，与官方镜像标签一致；`runner_name` 为空 = 没分到 runner。
+> - 页面上显示的 `cancelled` 是本人用 `gh run cancel` 主动取消排队任务（避免重复占队列），不是 GitHub 自动取消。
+
+**处理**：保留一次手动触发的排队运行，等 GitHub 故障恢复后观察它是否开始执行；不要在故障期间连点。
 
 ## 三、未做（明确边界）
 
