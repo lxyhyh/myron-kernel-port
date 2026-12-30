@@ -6,8 +6,12 @@ name: boot-smoke
 
 on:
   workflow_dispatch:
-  push:
+  pull_request:
     branches: [ main ]
+
+concurrency:
+  group: boot-smoke-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read

@@ -32,6 +32,16 @@
 - 16K 内核不能加载 4K 构建的 `.ko`（代码里对页大小的假设、对齐、偏移都不同），也不能直接用部分厂商 HAL 与二进制。
 - 所以「支持 16K」在这台机器上同样依赖**全量厂商源码重编**，不是只改 `CONFIG_ARM64_16K_PAGES`。
 
+## 5. 小米开源的内核源码本身不完整
+
+用户已明确指出这一点，证据也吻合：
+
+- 小米公开的 `myron-w-oss` 只有 2401 个文件，是叠加在 Qualcomm `soc-repo` 之上的 overlay；`build.config.msm.myron` 第一行就依赖 `soc-repo/build.config.msm.canoe`。
+- 单独拿这份源码编译，缺驱动/缺配置/缺模块，**不可能正常启动**。
+- 社区能构建的版本用的是 kernel_platform 全套（ACK common + vendor/xiaomi/sm8850 + modules + devicetrees + prebuilts），见 `docs/08-references.md`；即便如此也只在对应 ROM 里验证过。
+
+因此本仓库从不把「编译小米公开部分」当成可启动的证明，CI 里编的始终是主线 v7.3 + 配置转换，不是设备内核。
+
 ## 由约束推出的两条路
 
 | 路线 | 做法 | 代价 |
