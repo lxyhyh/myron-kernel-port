@@ -1,0 +1,41 @@
+# 硬约束：为什么「7.3 + 符合当前 ROM」不能只靠改代码实现
+
+这一页只写有证据的约束，不写愿望。原文引用的探测命令与结果都能复现。
+
+## 1. GKI / KMI：408 个预编译模块和内核是绑死的
+
+- 设备内核配置：`CONFIG_MODVERSIONS=y`、`CONFIG_MODULE_SIG=y`、`CONFIG_MODULE_SIG_PROTECT_LIST="protected_module_names_list"`。
+- `/vendor/lib/modules` 有 408 个 `.ko`，全部由厂商用同一棵 6.12 内核构建、签名，并有受保护模块清单。
+- KMI（内核模块接口）不是 Linux 主线的 ABI：它是 Android GKI 冻结的符号集（小米 overlay 里 `files_gki_aarch64.txt` 有 7129 行符号清单）。
+- **换到 v7.3 主线后，这些模块的版本校验、符号引用、签名链全部对不上**，必须用完整厂商源码重编全部 408 个模块。
+
+## 2. Android 平台补丁不在主线里
+
+- binder、dma-buf heaps、vendor hooks、`CONFIG_ANDROID_*` 等只在 ACK（android16-6.12 / android17-6.18）上维护；Linux v7.3 主线没有。
+- 事实核对：`aosp-mirror/kernel_common` 的 `android-mainline` 分支在 2026-12 仍是 **6.18-rc6**；Android 的平台主线没有跟到 7.x。
+- 结论：v7.3 内核要跑 Android 用户态，需要把 Android 补丁栈整体移植（Google 自己在 android-mainline 分支做这件事，但基线是 6.18 不是 7.3）。
+
+## 3. Qualcomm 驱动基座不是公开源码
+
+- 小米 `build.config.msm.myron` 第一行：`. ${ROOT_DIR}/soc-repo/build.config.msm.canoe`。
+- 也就是：Xiaomi 仓库只提供 **2401 文件的 overlay**（驱动补丁、配置、kleaf 脚本），真正的 SoC 驱动基座在 `soc-repo`（Qualcomm msm-6.12 / kernel_platform）。
+- 探测结果：`git ls-remote https://git.codelinaro.org/clo/la/kernel/msm-6.12` → `could not read Username`，**需要授权账号，公开不可得**。
+
+## 4. 小米没有公开这台设备的完整内核源码
+
+- 公开仓库 `MiCode/Xiaomi_Kernel_OpenSource` 的 `myron-w-oss` 分支：2401 文件 / 35MB，`drivers/` 只有 1324 个文件（单是主线 `drivers/` 就上万文件）。
+- 社区仓库 `lolipuru/device_xiaomi_myron-kernel` 的简介原文："fuck you xiaomi for not release any kernel source for this device"（public, archived）。
+
+## 5. 16K 页同样被预编译模块卡住
+
+- 16K 内核不能加载 4K 构建的 `.ko`（代码里对页大小的假设、对齐、偏移都不同），也不能直接用部分厂商 HAL 与二进制。
+- 所以「支持 16K」在这台机器上同样依赖**全量厂商源码重编**，不是只改 `CONFIG_ARM64_16K_PAGES`。
+
+## 由约束推出的两条路
+
+| 路线 | 做法 | 代价 |
+| --- | --- | --- |
+| A. ROM 兼容优先 | 继续用 ACK 6.12（GKI）基线，只回移植 7.3 的子系统改进 + 4K/16K 配置研究 | 内核版本号到不了 7.3 |
+| B. 主线优先 | 以 v7.3 为主线，重做 Android 平台层与全部驱动（postmarketOS 路线） | 放弃「符合当前 ROM」；本工程按此路线推进 |
+
+用户已选择 B，并要求保留小米/高通驱动。本仓库的定位是把 B 做成「可继续的工程」，并把 A 当作对照方案记录在 `docs/03-porting-plan.md`。
