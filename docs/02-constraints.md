@@ -21,10 +21,11 @@
 - 也就是：Xiaomi 仓库只提供 **2401 文件的 overlay**（驱动补丁、配置、kleaf 脚本），真正的 SoC 驱动基座在 `soc-repo`（Qualcomm msm-6.12 / kernel_platform）。
 - 探测结果：`git ls-remote https://git.codelinaro.org/clo/la/kernel/msm-6.12` → `could not read Username`，**需要授权账号，公开不可得**。
 
-## 4. 小米没有公开这台设备的完整内核源码
+## 4. 小米只公开 overlay，完整源码由社区按 kernel_platform 维护
 
-- 公开仓库 `MiCode/Xiaomi_Kernel_OpenSource` 的 `myron-w-oss` 分支：2401 文件 / 35MB，`drivers/` 只有 1324 个文件（单是主线 `drivers/` 就上万文件）。
-- 社区仓库 `lolipuru/device_xiaomi_myron-kernel` 的简介原文："fuck you xiaomi for not release any kernel source for this device"（public, archived）。
+- 小米公开仓库 `MiCode/Xiaomi_Kernel_OpenSource` 的 `myron-w-oss` 分支：2401 文件 / 35MB，是建立在 Qualcomm `soc-repo` 上的 overlay。
+- **完整源码不是没有**：社区按 Qualcomm `kernel_platform` 结构维护了可以构建的整套源码（ACK 公共树 + vendor overlay + modules + devicetrees），见 `docs/08-references.md`。ROM 设备树里的 `TARGET_OPT_IN_OSS_KERNEL := true` 就是证据。
+- 所以真正的约束不是「没有源码」，而是：这些社区树都锚在 ACK **6.12**，且与具体 ROM 的模块/分区产物绑定。
 
 ## 5. 16K 页同样被预编译模块卡住
 

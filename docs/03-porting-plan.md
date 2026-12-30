@@ -11,12 +11,14 @@
 ## 分层结构
 
 ```
-第 0 层  Linux 主线 v7.3（原样，由 scripts/fetch-base.sh 拉取，不提交）
+第 0 层  Linux 主线 v7.3（由 scripts/fetch-base.sh 拉取，不提交）
 第 1 层  配置层：4K / 16K 两套 config 片段（configs/）
-第 2 层  Android 兼容层：binder / dmabuf heaps / vendor hooks 等补丁（待移植）
-第 3 层  小米 overlay（2401 文件，按子系统拆成补丁系列）
-第 4 层  Qualcomm soc 基座（未取得，只能留接口 stub）
+第 2 层  Android 兼容层：binder / dmabuf heaps / vendor hooks（参考 ACK 6.12 移植）
+第 3 层  Qualcomm SoC 驱动 + 小米 overlay（对照 kernel_platform 的 common + vendor/xiaomi/sm8850）
+第 4 层  modules / devicetrees / boot 产物（对照 sm8850-modules、sm8850-devicetrees）
 ```
+
+对照线（可构建线）：`scripts/fetch-platform.sh` 可以拉下社区实际使用的 kernel_platform 三件套，用来核对 6.12 基线的构建方式与产物，再决定 7.3 移植的接口边界。
 
 这个结构对 8.x 的意义：换基线时只换第 0 层，第 1~3 层按 `series` 重放，冲突由脚本量化；第 4 层不依赖内核大版本（驱动 API 变化要单独评估）。
 

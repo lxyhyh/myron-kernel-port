@@ -12,8 +12,9 @@ Redmi K90 Pro Max（代号 myron，SM8750/canoe）的内核工程：把内核基
 | 设备实际内核配置 | 已从手机 /proc/config.gz 导出（8162 行） |
 | 4K / 16K 两套配置 | 已生成，构建在 GitHub Actions 验证 |
 | 小米厂商 overlay（2401 文件） | 已拉取、已盘点，**未移植** |
-| Qualcomm soc 驱动基座 | **未取得**：CodeLinaro 需授权，非公开 |
-| Android 平台补丁（binder 等） | 主线 v7.3 没有，需另行移植 |
+| 第三方完整内核源码（kernel_platform） | 已定位并文档化（ACK common + vendor overlay + modules + devicetrees），见 docs/08-references.md |
+| Qualcomm soc 驱动基座 | 社区公开树可得；官方 CodeLinaro 需授权 |
+| Android 平台补丁（binder 等） | 主线 v7.3 没有；参考 ACK 6.12 与 android-mainline(6.18) |
 | 可刷镜像 / 能开机 | 没有；用户要求本地不编译，无法验证 |
 
 > 结论先说：本次交付的是**可继续的移植工程 + 已验证可构建的主线基线 + 4K/16K 配置 + 完整事实报告**，不是「7.3 内核已经能开机」。原因、证据见 `docs/`。
@@ -22,7 +23,7 @@ Redmi K90 Pro Max（代号 myron，SM8750/canoe）的内核工程：把内核基
 
 ```
 configs/     设备实际配置、4K/16K 片段、CI 片段
-docs/        事实报告、移植方案、页大小说明、升级手册、风险
+docs/        事实报告、移植方案、页大小说明、升级手册、参考项目调研
 evidence/    从设备抓取的原始证据（cmdline、配置、模块列表）
 scripts/     拉源码、拼配置、页大小扫描、升级/冲突报告、设备取证
 .github/     GitHub Actions：4K/16K 交叉编译 + 静态审计
@@ -45,6 +46,12 @@ python3 scripts/scan-page-size.py trees/myron-w-oss > reports/page-size.md
 ```
 
 编译只在 GitHub Actions 里跑（见 `.github/workflows/kernel-build.yml`），本地不编译。
+
+## 参考项目
+
+- 本机型 kernel_platform 源码：P8FU-Development/kernel_platform_kernel-6.12_common（ACK 6.12.123）+ lolipuru/android_kernel_xiaomi_sm8850（vendor overlay 3,260 文件）
+- 设备树：lolipuru / K90PM-Development / P8FU-Development 的 android_device_xiaomi_myron，均声明 TARGET_OPT_IN_OSS_KERNEL := true
+- 升级做法参照：ACK LTS 合并（如 `Merge Android 16 kernel LTS 6.12.123`），不是跨 KMI 跳版本；详见 docs/08-references.md
 
 ## 许可
 
