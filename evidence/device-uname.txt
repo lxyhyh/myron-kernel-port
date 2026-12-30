@@ -1,0 +1,1 @@
+Linux localhost 6.12.69-android16-6-g43b5ab7e247d-abogki561813157-4k #1 SMP PREEMPT Tue Sep  8 15:08:49 UTC 2026 aarch64 Toybox
