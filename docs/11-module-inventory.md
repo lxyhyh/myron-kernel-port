@@ -69,3 +69,11 @@ sla, smem-mailbox, tango32, task_attribute, ufs_ffu, xm_usb_pri_interface
 - unknown 中有些其实有源码，只是命名不一致（如 _dlkm 后缀、Bazel 目标名与产物名不同）；后续按子系统人工核对。
 - 408 个模块不必全部保留：pad6pro 从 310 砍到 56+7，myron 的 other 类里很可能有大量冗余/异平台模块。
 - 真机验证前，任何「移植完成」都只算源码级。
+
+## 模块保留策略（四档，不直接丢）
+
+按 `docs/12-rollback-and-multirom.md` 处理：**必需 / 可选 / 调试 / 不移植**。
+
+- 测试/调试模块（dump、stats、netlink 类）保留编译、按需加载，专门用于功能对比；
+- 原厂 `.ko` 永远备份，不删除；
+- 回滚镜像与步骤见同文档。
