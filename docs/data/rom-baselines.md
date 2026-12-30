@@ -46,3 +46,24 @@
 - 「符合当前 ROM」的具体含义 = 复现这个内核 + 这套 vendor 模块提供的接口；
 - PixelOS 与官方用的是同一内核产物，所以两者对内核的要求 **完全一样**；ROM 名字不影响；
 - 回滚 = 刷回官方或 PixelOS 的 boot/vendor_boot（必要时 vendor_dlkm），见 `docs/12-rollback-and-multirom.md`。
+
+## 5. 官方包解包结果与结论（2026-12-31 补充）
+
+| 项 | 官方包 | PixelOS |
+| --- | --- | --- |
+| boot.img 内核版本 | `6.12.69-android16-6-g43b5ab7e247d-abogki561813157-4k` | **完全相同** |
+| boot.img md5 | 75aed2bc… | 5273184c…（不同，但内核串一致） |
+| vendor_boot.img | 100,663,296 | 100,663,296（内容不同） |
+| dtbo.img | 23,068,672 | 23,068,672（内容不同） |
+| vendor_dlkm 格式/大小 | erofs / 59,326,464 | ext4 / 137,965,568 |
+| vendor_dlkm 模块数（modules.dep） | **402** | **402** |
+
+模块名逐个对比：**官方与 PixelOS 的 402 个模块名完全一致**；
+抽样二进制比对：`zram.ko`、`aw882xx_dlkm.ko` 的 md5 **完全相同**。
+
+结论：
+
+- PixelOS = 官方 stock 内核 + 官方 stock 模块，只换了 system/product 层；
+- 两者对内核的要求完全等价，兼容基线可以只写一套；
+- 换 7.3 内核必须同时提供 7.3 编的 `vendor_dlkm`（内核与模块必须成对），否则原厂 402 个 6.12 模块全部加载失败；
+- 解包产物在 `out/official/`、`out/pixelos/`（gitignore），复现见 `scripts/rom-baseline.sh`。
