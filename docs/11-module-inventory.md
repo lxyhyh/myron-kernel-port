@@ -77,3 +77,28 @@ sla, smem-mailbox, tango32, task_attribute, ufs_ffu, xm_usb_pri_interface
 - 测试/调试模块（dump、stats、netlink 类）保留编译、按需加载，专门用于功能对比；
 - 原厂 `.ko` 永远备份，不删除；
 - 回滚镜像与步骤见同文档。
+
+## 二次检索：unknown 从 49 降到 35（2026-12-31 补充）
+
+第一次分级只看 Makefile/Bazel，会漏掉「模块名 ≠ 源文件名」的情况。按文件名在本地树上再搜一遍，**14 个找回了源码**：
+
+| 模块 | 源码位置 |
+| --- | --- |
+| cnss_nl | sm8850-modules/qcom/opensource/wlan/platform/cnss_genl |
+| dump_display | myron-w-oss/drivers/xiaomi/dump_display |
+| gpu_freq_stats / gpu_stats | myron-w-oss/drivers/powerinsight |
+| hypsys_netlink / mi_stack / mi_trace / mi_ubt / mi_ubt_test / printk_enhance | myron-w-oss/drivers/xiaomi/... |
+| mca_voter / qti_battery_charger / sc96281_charger | kernel-sm8850/drivers/power/supply |
+| smem-mailbox | sm8850-modules/qcom/opensource/data-kernel |
+
+跨机型检索（GitHub code search）又确认这些在其他 OEM/机型树里有源码：
+
+- `aw882xx_dlkm`：Motorola kernel modules、Nubia sm8650 等；
+- `sc96281_charger`：就在 lolipuru 的 sm8850 树里（`drivers/power/supply/mca/.../sc96281/`）；
+- `sc7601`：xiaomi sm8735 树；
+- `tango32`：klarnet2009/dada-closed-modules、AmanieuSystems/tango32-module；
+- `ufs_ffu`：大量 Xiaomi 机型树（`drivers/scsi/ufs/ufs_ffu.c`）。
+
+**剩下 35 个**里，真正难找的是小米私有的那一批：`millet` 类内存冻结、`minet`/`miicmpfilter`/`sla`/`miscore` 网络与调度、`mi_cam`/`mi_fp`、`mi_ntsync`/`mi_reclaim`/`powersave`/`kshrink_slabd`/`rss_monitor`/`task_attribute`/`mibbr`、调试类 `io_monitor`/`hangdetect`/`node_cache`/`cameralog` 等。
+
+结论：所谓「无源码」并不是 49 个铁板一块——**约 15~20 个能靠跨机型开源仓补回，真正只能逆向或在 6.12 上保留的大约 20 个以内**。
