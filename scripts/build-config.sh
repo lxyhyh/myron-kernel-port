@@ -4,16 +4,18 @@
 source "$(dirname "$0")/lib.sh"
 
 PAGES="${1:-4k}"; shift || true
-CI=0; RESOLVE=0; BASE_IN="$BASE_VER"; TREE_OVERRIDE=""
+CI=0; RESOLVE=0; BASE_IN="$BASE_VER"; TREE_OVERRIDE=""; EXTRA_FRAGS=()
 for a in "$@"; do
   case "$a" in
     --ci) CI=1 ;;
     --resolve) RESOLVE=1 ;;
     --base) BASE_NEXT=1 ;;
     --tree) TREE_NEXT=1 ;;
+    --fragment) FRAG_NEXT=1 ;;
     *)
       if [ "${BASE_NEXT:-0}" = 1 ]; then BASE_IN="$a"; BASE_NEXT=0;
-      elif [ "${TREE_NEXT:-0}" = 1 ]; then TREE_OVERRIDE="$a"; TREE_NEXT=0; fi ;;
+      elif [ "${TREE_NEXT:-0}" = 1 ]; then TREE_OVERRIDE="$a"; TREE_NEXT=0;
+      elif [ "${FRAG_NEXT:-0}" = 1 ]; then EXTRA_FRAGS+=("$a"); FRAG_NEXT=0; fi ;;
   esac
 done
 [ "$PAGES" = 4k ] || [ "$PAGES" = 16k ] || die "页大小只能是 4k 或 16k"
@@ -31,6 +33,7 @@ if [ "$PAGES" = 16k ]; then
   FRAGS+=("$ROOT/configs/fragment-16k.config")
 fi
 [ "$CI" = 1 ] && FRAGS+=("$ROOT/configs/fragment-ci.config")
+[ "${#EXTRA_FRAGS[@]}" -gt 0 ] && FRAGS+=("${EXTRA_FRAGS[@]}")
 
 log "合并: $BASE_CFG ${FRAGS[*]:-（无 fragment）} -> $OUT"
 python3 "$ROOT/scripts/config_merge.py" "$BASE_CFG" "${FRAGS[@]}" -o "$OUT"

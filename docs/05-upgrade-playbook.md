@@ -8,6 +8,29 @@
 - git tag：`base/v7.3`、`milestone/p1-build`，方便对照。
 - 补丁顺序由 `patches/*/series` 决定（quilt 风格），不靠人的记忆。
 
+## 版本点前进（7.3.6 → 7.3.11）
+
+ACK 分支的 tip 往往不是最新 stable（当前 ACK 是 7.3.6，stable 已到 7.3.11）。
+参照其他项目的做法（如 P8FU 的 `Merge Android 16 kernel LTS 6.12.123`），把 stable 合进来：
+
+```bash
+bash scripts/merge-stable.sh v7.3.11 --check   # 只试合并、报告冲突，结束自动 abort
+bash scripts/merge-stable.sh v7.3.11           # 无冲突则提交合并
+```
+
+有冲突时脚本会列出冲突文件并 abort，工作区保持干净，再人工处理。
+
+## 性能片段（可选）
+
+`configs/fragment-perf.config` 放了几个吃性能的加固项开关（`INIT_ON_ALLOC`、`NR_CPUS` 等），
+用法：
+
+```bash
+bash scripts/build-config.sh 4k --fragment configs/fragment-perf.config
+```
+
+默认不启用，避免改变基线行为。
+
 ## 换基线的标准流程
 
 ```bash
