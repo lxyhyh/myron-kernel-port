@@ -11,7 +11,7 @@
 ## 分层结构
 
 ```
-第 0 层  Linux 主线 v7.3（由 scripts/fetch-base.sh 拉取，不提交）
+第 0 层  ACK android18-7.3-lts（真 Android 公共内核，含 Android 平台层；scripts/fetch-ack.sh 拉取，不提交）
 第 1 层  配置层：4K / 16K 两套 config 片段（configs/）
 第 2 层  Android 兼容层：binder / dmabuf heaps / vendor hooks（参考 ACK 6.12 移植）
 第 3 层  Qualcomm SoC 驱动 + 小米 overlay（对照 kernel_platform 的 common + vendor/xiaomi/sm8850）

@@ -4,19 +4,22 @@
 source "$(dirname "$0")/lib.sh"
 
 PAGES="${1:-4k}"; shift || true
-CI=0; RESOLVE=0; BASE_IN="$BASE_VER"
+CI=0; RESOLVE=0; BASE_IN="$BASE_VER"; TREE_OVERRIDE=""
 for a in "$@"; do
   case "$a" in
     --ci) CI=1 ;;
     --resolve) RESOLVE=1 ;;
     --base) BASE_NEXT=1 ;;
-    *) [ "${BASE_NEXT:-0}" = 1 ] && { BASE_IN="$a"; BASE_NEXT=0; } ;;
+    --tree) TREE_NEXT=1 ;;
+    *)
+      if [ "${BASE_NEXT:-0}" = 1 ]; then BASE_IN="$a"; BASE_NEXT=0;
+      elif [ "${TREE_NEXT:-0}" = 1 ]; then TREE_OVERRIDE="$a"; TREE_NEXT=0; fi ;;
   esac
 done
 [ "$PAGES" = 4k ] || [ "$PAGES" = 16k ] || die "页大小只能是 4k 或 16k"
 
 VER="${BASE_IN#v}"
-TREE="$ROOT/trees/linux-$VER"
+if [ -n "$TREE_OVERRIDE" ]; then TREE="$TREE_OVERRIDE"; else TREE="$ROOT/trees/linux-$VER"; fi
 OUT="$ROOT/out/config-$PAGES.config"
 mkdir -p "$ROOT/out"
 

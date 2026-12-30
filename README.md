@@ -8,7 +8,7 @@ Redmi K90 Pro Max（代号 myron，SM8750/canoe）的内核工程：把内核基
 
 | 事项 | 状态 |
 | --- | --- |
-| 主线 v7.3 源码 | 已拉取，Makefile 7.3 已核对 |
+| 基线源码 | **ACK android18-7.3-lts**（Android 公共内核 7.3，含 Android 平台层）+ torvalds v7.3 对照 |
 | 设备实际内核配置 | 已从手机 /proc/config.gz 导出（8162 行） |
 | 4K / 16K 两套配置 | 已生成，构建在 GitHub Actions 验证 |
 | QEMU 启动冒烟 | 已配置：Actions 里用 TCG 启动内核 + 最小 initramfs，串口出现 `BOOT_TEST_OK` 且无 panic 才放行 |

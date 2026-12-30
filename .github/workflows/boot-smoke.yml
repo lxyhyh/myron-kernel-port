@@ -41,20 +41,18 @@ jobs:
           if [ -d /usr/lib/llvm-21/bin ]; then echo '/usr/lib/llvm-21/bin' >> "$GITHUB_PATH"; fi
           clang --version | head -1
 
-      - name: Fetch Linux base
-        env:
-          KERNEL_TARBALL_URL: https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.tar.xz
-        run: bash scripts/fetch-base.sh
+      - name: Fetch ACK 7.3 base
+        run: bash scripts/fetch-ack.sh
 
       - name: Apply patch series
-        run: bash scripts/apply-series.sh --apply
+        run: bash scripts/apply-series.sh --apply --tree trees/ack-7.3
 
       - name: Configure (${{ matrix.pages }})
-        run: bash scripts/build-config.sh ${{ matrix.pages }} --ci --resolve
+        run: bash scripts/build-config.sh ${{ matrix.pages }} --ci --resolve --tree trees/ack-7.3
 
-      - name: Build Image
+      - name: Build Image (ACK 7.3)
         run: |
-          cd "trees/linux-$(sed 's/^v//' configs/base-version)"
+          cd trees/ack-7.3
           make -j"$(nproc)" ARCH=arm64 LLVM=1 Image 2>&1 | tee "../../build-${{ matrix.pages }}.log"
 
       - name: Build initramfs
@@ -66,7 +64,7 @@ jobs:
           name: boot-inputs-${{ matrix.pages }}
           if-no-files-found: error
           path: |
-            trees/linux-7.3/arch/arm64/boot/Image
+            trees/ack-7.3/arch/arm64/boot/Image
             out/initramfs-${{ matrix.pages }}/initramfs.cpio.gz
             out/config-${{ matrix.pages }}.resolved.config
 

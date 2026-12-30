@@ -3,17 +3,20 @@
 # 用法: bash scripts/apply-series.sh [--check|--apply] [--base v7.3]
 source "$(dirname "$0")/lib.sh"
 
-MODE="--check"; BASE_IN="$BASE_VER"
+MODE="--check"; BASE_IN="$BASE_VER"; TREE_OVERRIDE=""
 for a in "$@"; do
   case "$a" in
     --check|--apply) MODE="$a" ;;
     --base) BASE_NEXT=1 ;;
-    *) [ "${BASE_NEXT:-0}" = 1 ] && { BASE_IN="$a"; BASE_NEXT=0; } ;;
+    --tree) TREE_NEXT=1 ;;
+    *)
+      if [ "${BASE_NEXT:-0}" = 1 ]; then BASE_IN="$a"; BASE_NEXT=0;
+      elif [ "${TREE_NEXT:-0}" = 1 ]; then TREE_OVERRIDE="$a"; TREE_NEXT=0; fi ;;
   esac
 done
 
 VER="${BASE_IN#v}"
-TREE="$ROOT/trees/linux-$VER"
+if [ -n "$TREE_OVERRIDE" ]; then TREE="$TREE_OVERRIDE"; else TREE="$ROOT/trees/linux-$VER"; fi
 [ -f "$TREE/Makefile" ] || die "找不到内核树 $TREE"
 need git
 

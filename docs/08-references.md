@@ -99,3 +99,52 @@ mainline 与 ACK 6.12.123 的路径差异（只比文件名，不比内容）：
 1. vendor 基线从「小米 2401 文件 overlay」改为 **kernel_platform 三件套**（common + vendor/xiaomi/sm8850 + modules/devicetrees）。
 2. 升级手法的直接参照物是 P8FU common 的 LTS 合并提交，而不是 torvalds 主线 tag。
 3. 7.3 仍是目标，但把它定义为「在研究分支上推进」：先复现 6.12 可构建基线（对照线），再逐层把 API 对齐到 7.3。
+
+## 八、7.3 已落地的真实项目（用户提供，2026-12-31 核实存在）
+
+> 这一节推翻了本仓库早期「没人做过 7.3」的判断：ACK 7.3 已经有官方分支，且多个设备已实机点亮。
+
+### 1. 关键事实：ACK 官方有 7.3 分支
+
+`aosp-mirror-neo/kernel_common` 分支列表里确实有：
+
+```
+android18-7.3-lts
+android18-7.3
+upstream-linux-7.3.y
+```
+
+之前我在 `aosp-mirror/kernel_common`（旧镜像）只看到 6.18，得出「Android 平台层停在 6.18」的结论是**错的**。正确基线是 **ACK android18-7.3-lts**，不是 torvalds 的 v7.3 裸主线。
+
+### 2. 四个已落地项目
+
+| 项目 | 形态 | 关键点 |
+| --- | --- | --- |
+| [woaphone/rothko-android-kernel-7.3](https://github.com/woaphone/rothko-android-kernel-7.3) | ACK fork（分支 `rothko/android18-7.3`） | Redmi K70 Ultra（rothko）：7.3 已实机进桌面，验证 UFS、/data 挂载、SurfaceFlinger |
+| [UserCrazyLove/op13_kernel_7.3](https://github.com/UserCrazyLove/op13_kernel_7.3) | ACK 7.3.11 定制 | OnePlus 13：AK3 实机刷 boot_b，SELinux Enforcing 下 0 Oops/BUG，移植 8 个厂商调度模块；对照 [Wcoom/op13_kernel_6.18](https://github.com/Wcoom/op13_kernel_6.18)（6.18 也合并过 7.3 ACK 基线） |
+| [ENGRahsepar/RevenXKernel_7.3_xiaomi_mt6895](https://github.com/ENGRahsepar/RevenXKernel_7.3_xiaomi_mt6895) | 5.10.274 → 7.3 前向移植 | Redmi Note 11T Pro：保留 r54 图形与 Vulkan 1.3；仓库自标「设备未验证」，说明「编译通过 ≠ 真机启动」 |
+| [lovedwl/pad6pro-kernel](https://github.com/lovedwl/pad6pro-kernel) + [android_kernel_xiaomi_liuqin](https://github.com/lovedwl/android_kernel_xiaomi_liuqin) | 工程文档 + 源码 | 小米平板 6 Pro：ACK 6.12.122 与 **ACK 7.3.6（android18-7.3-lts）** 双基线真机验收；**Route A 架构**与 310 个厂商 `.ko` 的 IDA 审计文档，最值得抄 |
+
+### 3. 最值得抄的：Route A（Mainline 底座 + 按需移植 Vendor ABI）
+
+来自 pad6pro 的复盘文档（`notes/RETROSPECTIVE-ACK73-FULL-REPORT.md`），核心思路：
+
+1. **底层基础设施 100% 用主线驱动与主线 DT**：时钟、RPMh、SPMI、GENI、GPI DMA、ICC、SMMU、UFS、USB 全部走 mainline，再用 `abl-dtb-ids.py` + `abl-symbols.py --sink-phandle` 把 ABL 注入的旧 dtbo「喂给黑洞节点」吸收掉。
+2. **上层只移植真实硬件必需的 vendor 模块**：原厂 310 个 `.ko` → 精简为 **56 个加载 `.ko` + 4~7 个内置驱动**，其余舍弃；每个子系统只嫁接必需的 DT 节点。
+3. **厂商用户态完全不动**：`/vendor`、`/odm`、`/system` 与 HAL `.so` 原样保留，内核负责实现它们认的 `/dev/*`、`/sys/*` 私有 ABI。
+4. **48-bit VA 的坑**：老 vendor `libutils` 的 `RefBase` 假设地址 < 2^39，48-bit VA 会让 Binder 全瘫；他们最终回到 39-bit（与 myron 现在的 4K/39-bit 配置一致，这条对我们很关键）。
+
+### 4. 对 myron 的直接映射
+
+| myron 现状 | Route A 对应做法 |
+| --- | --- |
+| 6.12.69 GKI、4K/39-bit、408 个模块 | 换 ACK **android18-7.3-lts**；保留 39-bit VA 与 4K 页 |
+| 厂商 HAL 与 ROM 不动 | 与 pad6pro 相同，只换内核 + 必需模块 |
+| 模块源码来自 kernel_platform（common + overlay + modules） | 按子系统把模块移植到 ACK 7.3，缺源码的小米私有模块按需保留/取舍 |
+| 16K 支持 | Route A 里也有 16K 讨论，但 39-bit vendor 假设与 16K(需 48-bit) 冲突，需要先解决 Binder/指针 ABI |
+
+### 5. 修正后的结论
+
+- **7.3 不是没有先例**，是我查错了镜像（旧 `aosp-mirror`）并用了裸主线做基线。
+- 正确路线：**ACK android18-7.3-lts + Route A 模块移植 + 保留厂商用户态**。
+- 本仓库接下来把主线基线从 torvalds v7.3 切换到 ACK 7.3（见 `scripts/fetch-ack.sh` 与 CI 更新），配置、补丁、冒烟流程沿用。
