@@ -1,0 +1,9 @@
+trees/
+out/
+reports/
+*.tar.xz
+*.tar.gz
+.config
+*.o
+*.cmd
+.DS_Store
