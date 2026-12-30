@@ -1,0 +1,41 @@
+From: myron-kernel-port <noreply@example.invalid>
+Subject: [PATCH] arm64: configs: add myron page size fragments (4K/16K)
+
+在主线树里加两个配置片段，配合 scripts/kconfig/merge_config.sh 使用：
+- myron_4k.config：显式 4K + 39-bit VA（与设备现状一致）
+- myron_16k.config：16K + 48-bit VA（16K 不允许 39-bit）
+
+16K 与 4K 是编译期两套构建，把差异集中到片段里，
+以后换基线（7.3 -> 8.x）重放补丁即可，见 docs/05-upgrade-playbook.md。
+
+Signed-off-by: myron-kernel-port <noreply@example.invalid>
+---
+diff --git a/arch/arm64/configs/myron_16k.config b/arch/arm64/configs/myron_16k.config
+new file mode 100644
+index 0000000..7718247
+--- /dev/null
++++ b/arch/arm64/configs/myron_16k.config
+@@ -0,0 +1,10 @@
++# 16K page size. 16K does not allow 39-bit VA; use 48-bit.
++CONFIG_ARM64_4K_PAGES=n
++CONFIG_ARM64_16K_PAGES=y
++CONFIG_ARM64_64K_PAGES=n
++CONFIG_ARM64_VA_BITS_36=n
++CONFIG_ARM64_VA_BITS_39=n
++CONFIG_ARM64_VA_BITS_42=n
++CONFIG_ARM64_VA_BITS_47=n
++CONFIG_ARM64_VA_BITS_48=y
++CONFIG_ARM64_VA_BITS_52=n
+diff --git a/arch/arm64/configs/myron_4k.config b/arch/arm64/configs/myron_4k.config
+new file mode 100644
+index 0000000..1b863b5
+--- /dev/null
++++ b/arch/arm64/configs/myron_4k.config
+@@ -0,0 +1,7 @@
++# 4K page size (device default). 39-bit VA is only valid with 4K pages.
++CONFIG_ARM64_4K_PAGES=y
++CONFIG_ARM64_16K_PAGES=n
++CONFIG_ARM64_64K_PAGES=n
++CONFIG_ARM64_VA_BITS_39=y
++CONFIG_ARM64_VA_BITS_48=n
++CONFIG_ARM64_VA_BITS_52=n
