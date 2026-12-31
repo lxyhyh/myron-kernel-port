@@ -45,7 +45,7 @@ mkdir -p "$ROOT/out"
 log "用 ACK 编 $MOD（日志 $LOG）"
 ( cd "$DST" && make -C "$DST" KERNEL_SRC="$ACK" M="$DST" ARCH=arm64 LLVM=1 \
     KCFLAGS="-Wno-missing-prototypes" KBUILD_MODPOST_WARN=1 \
-    KBUILD_OPTIONS="$CFGS" modules ) 2>&1 | tee "$LOG" | tail -80
+    KBUILD_OPTIONS="$CFGS" modules ) 2>&1 | tee "$LOG" | tail -80 || true
 
 # 编译器错误才算失败；modpost 的符号警告在外部模块构建里很常见（缺内核符号表），不影响源码级结论
 if grep -qE 'error:' "$LOG"; then
