@@ -45,3 +45,12 @@ wait_on_pending_writer
 ```
 
 > 状态：静态反汇编笔记，未重写代码、未编译。
+
+## 语义还原（增量）
+
+- TCP ULP（`tcp-ulp-ftun`）加密隧道：复用内核 TLS 框架（`tls_sw_sendmsg`、`tls_strp_check_rcv`、`tls_decrypt_sg`），加自定义 `ftun_sw_recvmsg`/`ftun_setsockopt`/`ftun_getsockopt`。
+- 依赖 netlink/sk_data_ready trace、BPF（`bpf_exec_tx_verdict`）、kvmalloc。
+- 原始源码：`vendor/xiaomi/proprietary/minet/ftun/{ftun_main,ftun_proc,ftun_strp,ftun_sw}.c` —— 位于厂商 proprietary 目录，公开树无。
+- 用途推断：小米自有网络加速/隧道（minet 体系），对日常功能非必需。
+
+重写要点：如果要保留，等价实现可以基于内核 TLS ULP 写一个精简版；否则建议放弃。

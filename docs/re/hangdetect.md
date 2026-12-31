@@ -41,3 +41,12 @@ hang_arch_vma_name
 ```
 
 > 状态：静态反汇编笔记，未重写代码、未编译。
+
+## 语义还原（增量）
+
+- 卡死检测：`hang_detect_thread` 周期检查，`show_status`（5.9KB，最大的函数）打印任务状态/回溯，`monitor_hang_ioctl`（872B）给用户态开关，`compare_cmdline`/`store_task_info`/`add_white_list` 管理白名单。
+- 依赖 `minidump` 模块（导出符号）与 mmap_lock tracepoint（`__tracepoint_mmap_lock_*`）。
+- 原始源码：`soc-repo/drivers/xiaomi/stability/hangdetect/hang_detect.c`。
+- 输出格式：`%lld.%06ld %d %lu %lu 0x%x 0x%lx %d`（时间戳 + 任务信息），白名单从 `/system`、`/system_ext` 读。
+
+重写要点：主体是检测策略 + backtrace 打印，可用 `task_struct` 状态 + hung_task 机制重写；调试类，优先级低。

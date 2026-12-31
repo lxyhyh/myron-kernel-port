@@ -52,3 +52,11 @@ block_unregister_tracepoints
 ```
 
 > 状态：静态反汇编笔记，未重写代码、未编译。
+
+## 语义还原（增量）
+
+- 块层/f2fs/UFS IO 监控：注册 block tracepoint（bio_queue/getrq/rq_insert/rq_complete）、f2fs（filemap_read/map_pages、write_checkpoint）、UFS（android_vh_ufs_send_command/compl_command）。
+- 统计输出：proc 接口（`block_monitor_proc_show`、`f2fs_monitor_proc_show`、`io_monitor_dev_read`）、iostat 汇总（`iostat_output`），模块参数 5 个开关（block/f2fs/ufs/iostat/proc_show）。
+- 原始源码：`soc-repo/drivers/xiaomi/stability/io_monitor/{block_monitor,f2fs_monitor,iologbuf,iostat,ufs_monitor}.c`。
+
+重写要点：纯观测工具，依赖 tracepoint 与 vendor hook；可用 ftrace/bpftrace 替代，优先级最低。
