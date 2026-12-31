@@ -18,6 +18,8 @@ RE_FBRE = re.compile(r'drm_fb_helper_restore_fbdev_mode_unlocked\(([^,()]+)\)')
 RE_COOL = re.compile(r'(?<!devm_)thermal_of_cooling_device_register\(([^,]+),')
 
 def fix(s):
+    s = s.replace('#include <linux/pfn_t.h>\n', '')
+    s = re.sub(r'__pfn_to_pfn_t\(([^,]+),\s*[A-Za-z_]+)', r'\1', s)
     s = s.replace('struct drm_atomic_state', 'struct drm_atomic_commit')
     s = s.replace('drm_atomic_state_alloc', 'drm_atomic_commit_alloc')
     s = s.replace('drm_atomic_state_put', 'drm_atomic_commit_put')
