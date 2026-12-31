@@ -29,4 +29,10 @@ def kgsl_sync_unused(s):
     return s
 rw('kgsl_sync.c', kgsl_sync)
 rw('kgsl_sync.c', kgsl_sync_unused)
+
+def kgsl_vbo(s):
+    s = s.replace('&dma_fence_spinlock(fence)', '&fence->lock')
+    s = s.replace('dma_fence_spinlock(fence)', 'dma_fence_spinlock(&fence->base)')
+    return s
+rw('kgsl_vbo.c', kgsl_vbo)
 print('graphics fixups done')
