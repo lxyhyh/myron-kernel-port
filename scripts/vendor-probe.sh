@@ -42,7 +42,7 @@ if [ -d "$ROOT/trees/sm8850-modules/qcom/opensource" ]; then
     cp -rn "$d/." "$ACK/include/" 2>/dev/null || true
   done
 fi
-if [ ! -f "$ACK/drivers/devfreq/governor.h" ] && [ -f "$ROOT/trees/kp-common/drivers/devfreq/governor.h" ]; then cp "$ROOT/trees/kp-common/drivers/devfreq/governor.h" "$ACK/include/governor.h"; fi
+if [ -f "$ROOT/trees/kp-common/drivers/devfreq/governor.h" ]; then cp "$ROOT/trees/kp-common/drivers/devfreq/governor.h" "$ACK/include/governor.h" 2>/dev/null || true; cp "$ROOT/trees/kp-common/drivers/devfreq/governor.h" "$DST/governor.h" 2>/dev/null || true; fi
 log "厂商头文件已汇入 $ACK/include"
 # 外部模块构建只处理 obj-m；厂商树里大量 obj-y（原本入树编译），这里统一改成 obj-m
 find "$DST" -name Kbuild -o -name Makefile | while read -r f; do
