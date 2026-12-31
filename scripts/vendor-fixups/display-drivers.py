@@ -49,4 +49,9 @@ def mi_panel(s):
     s = re.sub(r'\n\s*desc = irq_to_desc\([^;]+\);\n\s*if \(!irq_settings_is_level\(desc\)\)\n\s*desc->istate &= ~IRQS_PENDING;', '', s)
     return s
 rw('msm/mi_disp/mi_dsi_panel.c', mi_panel)
+def vfs_ns(s):
+    # 小米私有的 VFS 命名空间在 ACK 里不存在，删掉该 import
+    return re.sub(r'\nMODULE_IMPORT_NS\(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver\);', '', s)
+rw('msm/mi_disp/mi_dsi_panel.c', vfs_ns)
+
 print('display fixups:', changed if changed else 'none')
