@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""通用 7.3 兼容修：dma-fence 家族（display/camera/video/synx 共用）。"""
+"""通用 ACK 7.3 兼容修（所有厂商模块共用）。"""
 import os, re, sys
 
 root = sys.argv[1]
@@ -11,14 +11,13 @@ RE_CAST = re.compile(r'\(\(struct dma_fence \*\)([^)]+)\)->lock')
 RE_SIGL = re.compile(r'rc = dma_fence_signal_locked\(([^;]+)\);')
 RE_SIG = re.compile(r'rc = dma_fence_signal\(([^;]+)\);')
 RE_ARRAY = re.compile(r'dma_fence_array_create\(([^;()]*(?:\([^()]*\)[^;()]*)*),\s*(?:false|true)\s*\)')
-
-RE_COOL = re.compile(r'(?<!devm_)thermal_of_cooling_device_register\\(([^,]+),')
 RE_GPIO = re.compile(r'devm_gpio_request\(([^,]+),([^,]+),([^)]+)\)')
+RE_COOL = re.compile(r'(?<!devm_)thermal_of_cooling_device_register\(([^,]+),')
 
 def fix(s):
-    s = RE_COOL.sub(lambda m: 'thermal_of_cooling_device_register(%s, 0,' % m.group(1), s)
     s = s.replace('strncpy(', 'strscpy(')
     s = RE_GPIO.sub(lambda m: 'devm_gpio_request_one(%s,%s, GPIOF_IN,%s)' % (m.group(1), m.group(2), m.group(3)), s)
+    s = RE_COOL.sub(lambda m: 'thermal_of_cooling_device_register(%s, 0,' % m.group(1), s)
     s = RE_KLOCK.sub('kfree(dma_fence_spinlock(fence));', s)
     s = RE_FLOCK.sub(r'dma_fence_spinlock(\1->fence)', s)
     s = RE_BARE.sub('dma_fence_spinlock(fence)', s)
@@ -39,4 +38,4 @@ for dp, dn, fn in os.walk(root):
         if n != s:
             open(p, 'w', encoding='utf-8').write(n)
             changed.append(os.path.relpath(p, root))
-print('common fixups applied:', ', '.join(changed) if changed else 'none')
+print('common fixups applied:', len(changed), 'files')
