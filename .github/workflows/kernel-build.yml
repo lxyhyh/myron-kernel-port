@@ -5,7 +5,7 @@ on:
   pull_request:
     branches: [ main ]
 
-# 只保留最新一次运行：新的提交/手动触发会取消旧的，避免刷 Actions
+# 只保留最新一次运行，避免刷 Actions
 concurrency:
   group: kernel-build-${{ github.ref }}
   cancel-in-progress: true
@@ -14,30 +14,44 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: build-${{ matrix.pages }}
+  build-4k:
     runs-on: ubuntu-24.04
     timeout-minutes: 240
-    strategy:
-      fail-fast: false
-      matrix:
-        pages: [ 4k, 16k ]
+    env:
+      PAGES: 4k
     steps:
       - uses: actions/checkout@v4
+
+      - name: Restore ACK source cache
+        uses: actions/cache@v4
+        with:
+          path: trees/ack-7.3
+          key: ack-${{ hashFiles('configs/ack-branch') }}
+          restore-keys: |
+            ack-
+
+      - name: Restore ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: ccache-4k-${{ hashFiles('configs/**', 'patches/**') }}
+          restore-keys: |
+            ccache-4k-
+            ccache-
 
       - name: Install toolchain and build deps
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential bc bison flex libssl-dev libelf-dev \
-            python3 xz-utils curl ca-certificates dwarves cpio kmod zstd libdw-dev pkg-config
+            python3 xz-utils curl ca-certificates dwarves cpio kmod zstd \
+            libdw-dev pkg-config ccache
           if curl -fsSL https://apt.llvm.org/llvm.sh -o /tmp/llvm.sh; then
             sudo bash /tmp/llvm.sh 21 || true
           fi
-          if [ -d /usr/lib/llvm-21/bin ]; then
-            echo '/usr/lib/llvm-21/bin' >> "$GITHUB_PATH"
-          fi
+          if [ -d /usr/lib/llvm-21/bin ]; then echo '/usr/lib/llvm-21/bin' >> "$GITHUB_PATH"; fi
           clang --version | head -1
+          ccache --version | head -1
 
       - name: Fetch ACK 7.3 base
         run: bash scripts/fetch-ack.sh
@@ -45,33 +59,110 @@ jobs:
       - name: Apply patch series
         run: bash scripts/apply-series.sh --apply --tree trees/ack-7.3
 
-      - name: Configure (${{ matrix.pages }})
-        run: bash scripts/build-config.sh ${{ matrix.pages }} --ci --resolve --tree trees/ack-7.3
+      - name: Configure (${{ env.PAGES }})
+        run: bash scripts/build-config.sh ${{ env.PAGES }} --ci --resolve --tree trees/ack-7.3
 
       - name: Verify page size setting
         run: |
-          CFG="out/config-${{ matrix.pages }}.resolved.config"
-          if [ "${{ matrix.pages }}" = "16k" ]; then WANT=CONFIG_ARM64_16K_PAGES; else WANT=CONFIG_ARM64_4K_PAGES; fi
-          grep -q "^${WANT}=y" "$CFG" || {
-            echo "::error::页大小配置不符: $CFG";
-            grep -E 'CONFIG_ARM64_(4K|16K|64K)_PAGES|CONFIG_ARM64_VA_BITS=' "$CFG";
-            exit 1;
-          }
+          CFG="out/config-${{ env.PAGES }}.resolved.config"
+          if [ "${{ env.PAGES }}" = "16k" ]; then WANT=CONFIG_ARM64_16K_PAGES; else WANT=CONFIG_ARM64_4K_PAGES; fi
+          grep -q "^${WANT}=y" "$CFG" || { echo "::error::页大小配置不符: $CFG"; grep -E 'CONFIG_ARM64_(4K|16K|64K)_PAGES|CONFIG_ARM64_VA_BITS=' "$CFG"; exit 1; }
           grep -E 'CONFIG_ARM64_(4K|16K|64K)_PAGES|CONFIG_ARM64_VA_BITS=' "$CFG"
 
-      - name: Build Image (ACK 7.3)
+      - name: Build Image (ACK 7.3, ccache)
         run: |
           set -o pipefail
+          export CCACHE_DIR="$HOME/.ccache"
+          ccache --max-size=3G
           cd trees/ack-7.3
-          make -j"$(nproc)" ARCH=arm64 LLVM=1 Image 2>&1 | tee "../../build-${{ matrix.pages }}.log"
+          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" Image 2>&1 | tee "../../build-${{ env.PAGES }}.log"
+          ccache -s | head -10 >> "../../build-${{ env.PAGES }}.log"
 
       - name: Upload build outputs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: kernel-${{ matrix.pages }}
+          name: kernel-${{ env.PAGES }}
           if-no-files-found: warn
           path: |
             trees/ack-7.3/arch/arm64/boot/Image
-            out/config-${{ matrix.pages }}.resolved.config
-            build-${{ matrix.pages }}.log
+            out/config-${{ env.PAGES }}.resolved.config
+            build-${{ env.PAGES }}.log
+
+
+  build-16k:
+    name: build-16k
+    needs: build-4k
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      PAGES: 16k
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore ACK source cache
+        uses: actions/cache@v4
+        with:
+          path: trees/ack-7.3
+          key: ack-${{ hashFiles('configs/ack-branch') }}
+          restore-keys: |
+            ack-
+
+      - name: Restore ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: ccache-16k-${{ hashFiles('configs/**', 'patches/**') }}
+          restore-keys: |
+            ccache-16k-
+            ccache-
+
+      - name: Install toolchain and build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential bc bison flex libssl-dev libelf-dev \
+            python3 xz-utils curl ca-certificates dwarves cpio kmod zstd \
+            libdw-dev pkg-config ccache
+          if curl -fsSL https://apt.llvm.org/llvm.sh -o /tmp/llvm.sh; then
+            sudo bash /tmp/llvm.sh 21 || true
+          fi
+          if [ -d /usr/lib/llvm-21/bin ]; then echo '/usr/lib/llvm-21/bin' >> "$GITHUB_PATH"; fi
+          clang --version | head -1
+          ccache --version | head -1
+
+      - name: Fetch ACK 7.3 base
+        run: bash scripts/fetch-ack.sh
+
+      - name: Apply patch series
+        run: bash scripts/apply-series.sh --apply --tree trees/ack-7.3
+
+      - name: Configure (${{ env.PAGES }})
+        run: bash scripts/build-config.sh ${{ env.PAGES }} --ci --resolve --tree trees/ack-7.3
+
+      - name: Verify page size setting
+        run: |
+          CFG="out/config-${{ env.PAGES }}.resolved.config"
+          if [ "${{ env.PAGES }}" = "16k" ]; then WANT=CONFIG_ARM64_16K_PAGES; else WANT=CONFIG_ARM64_4K_PAGES; fi
+          grep -q "^${WANT}=y" "$CFG" || { echo "::error::页大小配置不符: $CFG"; grep -E 'CONFIG_ARM64_(4K|16K|64K)_PAGES|CONFIG_ARM64_VA_BITS=' "$CFG"; exit 1; }
+          grep -E 'CONFIG_ARM64_(4K|16K|64K)_PAGES|CONFIG_ARM64_VA_BITS=' "$CFG"
+
+      - name: Build Image (ACK 7.3, ccache)
+        run: |
+          set -o pipefail
+          export CCACHE_DIR="$HOME/.ccache"
+          ccache --max-size=3G
+          cd trees/ack-7.3
+          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" Image 2>&1 | tee "../../build-${{ env.PAGES }}.log"
+          ccache -s | head -10 >> "../../build-${{ env.PAGES }}.log"
+
+      - name: Upload build outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-${{ env.PAGES }}
+          if-no-files-found: warn
+          path: |
+            trees/ack-7.3/arch/arm64/boot/Image
+            out/config-${{ env.PAGES }}.resolved.config
+            build-${{ env.PAGES }}.log

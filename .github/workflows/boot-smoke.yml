@@ -1,8 +1,6 @@
 name: boot-smoke
 
-# 不碰真机的冒烟测试：把编译出来的内核丢进 QEMU（TCG 软件模拟）里启动，
-# 只有串口日志出现明确标记、并且没有 panic/oops 才放行。
-# 设计参考：demingry/custom-mini-linux-built-kernel、random6-xyz/rand-fast PR#79、cvmfs/cvmfs ci_vng.yaml。
+# 编译（4K 通过后再编 16K）+ QEMU(TCG) 启动 + 串口审计。
 
 on:
   workflow_dispatch:
@@ -17,16 +15,31 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: build-${{ matrix.pages }}
+  build-4k:
+    name: build-4k
     runs-on: ubuntu-24.04
     timeout-minutes: 240
-    strategy:
-      fail-fast: false
-      matrix:
-        pages: [ 4k, 16k ]
+    env:
+      PAGES: 4k
     steps:
       - uses: actions/checkout@v4
+
+      - name: Restore ACK source cache
+        uses: actions/cache@v4
+        with:
+          path: trees/ack-7.3
+          key: ack-${{ hashFiles('configs/ack-branch') }}
+          restore-keys: |
+            ack-
+
+      - name: Restore ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: ccache-smoke-4k-${{ hashFiles('configs/**', 'patches/**') }}
+          restore-keys: |
+            ccache-smoke-4k-
+            ccache-
 
       - name: Install toolchain
         run: |
@@ -34,7 +47,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             build-essential bc bison flex libssl-dev libelf-dev \
             python3 xz-utils curl ca-certificates dwarves cpio zstd \
-            gcc-aarch64-linux-gnu libdw-dev pkg-config
+            libdw-dev pkg-config ccache gcc-aarch64-linux-gnu
           if curl -fsSL https://apt.llvm.org/llvm.sh -o /tmp/llvm.sh; then
             sudo bash /tmp/llvm.sh 21 || true
           fi
@@ -47,42 +60,116 @@ jobs:
       - name: Apply patch series
         run: bash scripts/apply-series.sh --apply --tree trees/ack-7.3
 
-      - name: Configure (${{ matrix.pages }})
-        run: bash scripts/build-config.sh ${{ matrix.pages }} --ci --resolve --tree trees/ack-7.3
+      - name: Configure (${{ env.PAGES }})
+        run: bash scripts/build-config.sh ${{ env.PAGES }} --ci --resolve --tree trees/ack-7.3
 
-      - name: Build Image (ACK 7.3)
+      - name: Build Image (ACK 7.3, ccache)
         run: |
           set -o pipefail
+          export CCACHE_DIR="$HOME/.ccache"
+          ccache --max-size=3G
           cd trees/ack-7.3
-          make -j"$(nproc)" ARCH=arm64 LLVM=1 Image 2>&1 | tee "../../build-${{ matrix.pages }}.log"
+          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" Image 2>&1 | tee "../../build-${{ env.PAGES }}.log"
 
       - name: Build initramfs
-        run: bash scripts/build-initramfs.sh out/initramfs-${{ matrix.pages }} BOOT_TEST_OK
+        run: bash scripts/build-initramfs.sh out/initramfs-${{ env.PAGES }} BOOT_TEST_OK
 
       - name: Upload boot inputs
         uses: actions/upload-artifact@v4
         with:
-          name: boot-inputs-${{ matrix.pages }}
+          name: boot-inputs-${{ env.PAGES }}
           if-no-files-found: error
           path: |
             trees/ack-7.3/arch/arm64/boot/Image
-            out/initramfs-${{ matrix.pages }}/initramfs.cpio.gz
-            out/config-${{ matrix.pages }}.resolved.config
+            out/initramfs-${{ env.PAGES }}/initramfs.cpio.gz
+            out/config-${{ env.PAGES }}.resolved.config
+            build-${{ env.PAGES }}.log
 
-  boot:
-    name: boot-${{ matrix.pages }}
-    needs: build
+
+  build-16k:
+    name: build-16k
+    needs: build-4k
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      PAGES: 16k
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore ACK source cache
+        uses: actions/cache@v4
+        with:
+          path: trees/ack-7.3
+          key: ack-${{ hashFiles('configs/ack-branch') }}
+          restore-keys: |
+            ack-
+
+      - name: Restore ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: ccache-smoke-16k-${{ hashFiles('configs/**', 'patches/**') }}
+          restore-keys: |
+            ccache-smoke-16k-
+            ccache-
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential bc bison flex libssl-dev libelf-dev \
+            python3 xz-utils curl ca-certificates dwarves cpio zstd \
+            libdw-dev pkg-config ccache gcc-aarch64-linux-gnu
+          if curl -fsSL https://apt.llvm.org/llvm.sh -o /tmp/llvm.sh; then
+            sudo bash /tmp/llvm.sh 21 || true
+          fi
+          if [ -d /usr/lib/llvm-21/bin ]; then echo '/usr/lib/llvm-21/bin' >> "$GITHUB_PATH"; fi
+          clang --version | head -1
+
+      - name: Fetch ACK 7.3 base
+        run: bash scripts/fetch-ack.sh
+
+      - name: Apply patch series
+        run: bash scripts/apply-series.sh --apply --tree trees/ack-7.3
+
+      - name: Configure (${{ env.PAGES }})
+        run: bash scripts/build-config.sh ${{ env.PAGES }} --ci --resolve --tree trees/ack-7.3
+
+      - name: Build Image (ACK 7.3, ccache)
+        run: |
+          set -o pipefail
+          export CCACHE_DIR="$HOME/.ccache"
+          ccache --max-size=3G
+          cd trees/ack-7.3
+          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" Image 2>&1 | tee "../../build-${{ env.PAGES }}.log"
+
+      - name: Build initramfs
+        run: bash scripts/build-initramfs.sh out/initramfs-${{ env.PAGES }} BOOT_TEST_OK
+
+      - name: Upload boot inputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: boot-inputs-${{ env.PAGES }}
+          if-no-files-found: error
+          path: |
+            trees/ack-7.3/arch/arm64/boot/Image
+            out/initramfs-${{ env.PAGES }}/initramfs.cpio.gz
+            out/config-${{ env.PAGES }}.resolved.config
+            build-${{ env.PAGES }}.log
+
+
+  boot-4k:
+    name: boot-4k
+    needs: build-4k
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        pages: [ 4k, 16k ]
+    env:
+      PAGES: 4k
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: boot-inputs-${{ matrix.pages }}
+          name: boot-inputs-${{ env.PAGES }}
 
       - name: Install QEMU
         run: |
@@ -90,20 +177,18 @@ jobs:
           sudo apt-get install -y --no-install-recommends qemu-system-arm
           qemu-system-aarch64 --version
 
-      - name: Boot in QEMU (TCG, no KVM needed)
+      - name: Boot in QEMU (TCG)
         run: |
           set -uo pipefail
           IMG="$(find . -name Image -type f | head -1)"
           INITRD="$(find . -name initramfs.cpio.gz -type f | head -1)"
-          LOG="boot-${{ matrix.pages }}.log"
-          echo "kernel=$IMG initrd=$INITRD"
-          # stdin 在 Actions 里是关闭的，所以串口必须写文件，不能用 -nographic/stdio
+          LOG="boot-${{ env.PAGES }}.log"
           qemu-system-aarch64 \
             -machine virt -cpu max -m 2048 -smp 2 -accel tcg \
             -kernel "$IMG" -initrd "$INITRD" \
             -append "console=ttyAMA0 earlycon=pl011,0x09000000 loglevel=8 panic=-1 rdinit=/init" \
             -display none -serial "file:${LOG}" -monitor none -no-reboot \
-            -d guest_errors -D "qemu-debug-${{ matrix.pages }}.log" </dev/null &
+            -D "qemu-debug-${{ env.PAGES }}.log" </dev/null &
           PID=$!
           ok=0
           for i in $(seq 1 600); do
@@ -113,18 +198,73 @@ jobs:
           done
           kill "$PID" 2>/dev/null || true
           wait "$PID" 2>/dev/null || true
-          echo '----- serial log tail -----'
-          tail -n 150 "$LOG" 2>/dev/null || true
+          tail -n 120 "$LOG" 2>/dev/null || true
           [ "$ok" = 1 ] || { echo '::error::QEMU 启动没有输出 BOOT_TEST_OK'; exit 1; }
 
       - name: Audit boot log
         if: always()
-        run: bash scripts/audit-boot-log.sh "boot-${{ matrix.pages }}.log" "Linux version 7.3" BOOT_TEST_OK
+        run: bash scripts/audit-boot-log.sh "boot-${{ env.PAGES }}.log" "Linux version 7.3" BOOT_TEST_OK
 
       - name: Upload boot log
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: boot-log-${{ matrix.pages }}
+          name: boot-log-${{ env.PAGES }}
           if-no-files-found: warn
-          path: boot-${{ matrix.pages }}.log
+          path: boot-${{ env.PAGES }}.log
+
+
+  boot-16k:
+    name: boot-16k
+    needs: build-16k
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      PAGES: 16k
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: boot-inputs-${{ env.PAGES }}
+
+      - name: Install QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-arm
+          qemu-system-aarch64 --version
+
+      - name: Boot in QEMU (TCG)
+        run: |
+          set -uo pipefail
+          IMG="$(find . -name Image -type f | head -1)"
+          INITRD="$(find . -name initramfs.cpio.gz -type f | head -1)"
+          LOG="boot-${{ env.PAGES }}.log"
+          qemu-system-aarch64 \
+            -machine virt -cpu max -m 2048 -smp 2 -accel tcg \
+            -kernel "$IMG" -initrd "$INITRD" \
+            -append "console=ttyAMA0 earlycon=pl011,0x09000000 loglevel=8 panic=-1 rdinit=/init" \
+            -display none -serial "file:${LOG}" -monitor none -no-reboot \
+            -D "qemu-debug-${{ env.PAGES }}.log" </dev/null &
+          PID=$!
+          ok=0
+          for i in $(seq 1 600); do
+            if grep -q BOOT_TEST_OK "$LOG" 2>/dev/null; then ok=1; echo "BOOT_TEST_OK after ${i}s"; break; fi
+            if ! kill -0 "$PID" 2>/dev/null; then echo "QEMU exited after ${i}s"; break; fi
+            sleep 1
+          done
+          kill "$PID" 2>/dev/null || true
+          wait "$PID" 2>/dev/null || true
+          tail -n 120 "$LOG" 2>/dev/null || true
+          [ "$ok" = 1 ] || { echo '::error::QEMU 启动没有输出 BOOT_TEST_OK'; exit 1; }
+
+      - name: Audit boot log
+        if: always()
+        run: bash scripts/audit-boot-log.sh "boot-${{ env.PAGES }}.log" "Linux version 7.3" BOOT_TEST_OK
+
+      - name: Upload boot log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boot-log-${{ env.PAGES }}
+          if-no-files-found: warn
+          path: boot-${{ env.PAGES }}.log
