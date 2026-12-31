@@ -117,6 +117,8 @@ for _f in _glob.glob(os.path.join(root, 'msm/dsi/dsi_pll_*.c')):
     _rel = os.path.relpath(_f, root)
     rw(_rel, clk_ops_adapter)
 def sde_fence(s):
+    s = s.replace('\tif (fence->ops->timeline_value_str)\n\t\tfence->ops->timeline_value_str(fence, timeline_str, TIMELINE_VAL_LENGTH);', "\ttimeline_str[0] = '\\0';")
+    s = s.replace('\tif (fence->ops->timeline_value_str)\n\t\tfence->ops->timeline_value_str(fence,\n\t\ttimeline_str, TIMELINE_VAL_LENGTH);', "\ttimeline_str[0] = '\\0';")
     for fn in ['sde_fence_value_str', 'sde_fence_timeline_value_str']:
         s = s.replace('static void %s(' % fn, 'static void __maybe_unused %s(' % fn)
     return s
