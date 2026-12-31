@@ -52,7 +52,10 @@ done
 
 # 厂商 Kbuild 普遍依赖 <子系统>_ROOT 变量指向源码根（如 SYNX_ROOT/DISPLAY_ROOT/TOUCH_ROOT）
 PREFIX=$(echo "$MOD" | cut -d- -f1 | tr "[:lower:]" "[:upper:]" | tr "-" "_")
-ROOTVAR="${PREFIX}_ROOT=$DST"
+case "$MOD" in
+  securemsm-kernel|securemsm) ROOTVAR="SSG_MODULE_ROOT=$DST" ;;
+  *) ROOTVAR="${PREFIX}_ROOT=$DST" ;;
+esac
 log "ROOT 变量: $ROOTVAR"
 
 CFGS="$ROOTVAR TARGET_SUPPORT=genericarmv8"
@@ -67,7 +70,7 @@ LOG="$ROOT/out/vendor-probe-$MOD.log"
 mkdir -p "$ROOT/out"
 log "用 ACK 编 $MOD（日志 $LOG）"
 ( cd "$DST" && make -k -C "$DST" KERNEL_SRC="$ACK" M="$DST" ARCH=arm64 LLVM=1 \
-    KCFLAGS="-Wno-missing-prototypes -Wno-array-bounds $DEFS -ferror-limit=100" KBUILD_MODPOST_WARN=1 \
+    KCFLAGS="-Wno-missing-prototypes -Wno-array-bounds -Wno-format $DEFS -ferror-limit=100" KBUILD_MODPOST_WARN=1 \
     KBUILD_OPTIONS="$CFGS" modules ) 2>&1 | tee "$LOG" | tail -80 || true
 
 cc_count=$(grep -c 'CC \[M\]' "$LOG" 2>/dev/null || true)

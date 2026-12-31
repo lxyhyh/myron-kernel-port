@@ -23,5 +23,9 @@ def kgsl_sync(s):
     s = s.replace(block, '')
     s = s.replace('int len = scnprintf(name, max_size, "%s %s",', 'int __maybe_unused len = scnprintf(name, max_size, "%s %s",')
     return s
-rw('kgsl_sync.c', kgsl_sync)
+def kgsl_sync_unused(s):
+    for fn in ['kgsl_sync_timeline_value_str', 'kgsl_sync_fence_value_str', 'kgsl_syncsource_fence_value_str']:
+        s = s.replace('static void %s(' % fn, 'static void __maybe_unused %s(' % fn)
+    return s
+rw('kgsl_sync.c', kgsl_sync_unused)
 print('graphics fixups done')
