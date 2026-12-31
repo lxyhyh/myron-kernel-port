@@ -53,7 +53,7 @@ rw('kgsl_timeline.c', sharedmem)
 rw('kgsl_timeline.c', lambda s: s.replace('static void timeline_get_value_str(', 'static void __maybe_unused timeline_get_value_str('))
 
 def snapshot(s):
-    s = s.replace(', struct bin_attribute *attr,', ', const struct bin_attribute *attr,')
+    s = s.replace(', struct bin_attribute *attr', ', const struct bin_attribute *attr')
     return s
 rw('kgsl_snapshot.c', snapshot)
 print('graphics fixups done')
