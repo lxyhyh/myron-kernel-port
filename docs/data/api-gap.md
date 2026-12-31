@@ -64,3 +64,7 @@
 | `vb2_ops.wait_prepare/wait_finish` | 移除 |
 | `struct drm_device.struct_mutex` | 移除（锁语义需真机验证） |
 | `pfn_t` / `__pfn_to_pfn_t` | 移除；`vmf_insert_mixed(vma, addr, pfn)` |
+
+## display-drivers 结果
+
+2026-12-31 16:09（run 52996276598）：**源码编译通过**（SDE/DSI/DP/rotator/HFI/mi_disp 全量，167+ 文件，modpost 缺符号表未产出 .ko）。

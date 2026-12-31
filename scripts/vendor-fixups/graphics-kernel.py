@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""graphics-kernel (KGSL) 的 7.3 适配。"""
+import os, sys
+root = sys.argv[1]
+def rw(rel, fn):
+    p = os.path.join(root, rel)
+    if not os.path.exists(p): return
+    s = open(p, encoding='utf-8', errors='replace').read()
+    n = fn(s)
+    if n != s: open(p, 'w', encoding='utf-8').write(n)
+
+def adreno(s):
+    if 'CONFIG_QCOM_KGSL_IDLE_TIMEOUT' in s and '#ifndef CONFIG_QCOM_KGSL_IDLE_TIMEOUT' not in s:
+        s = '#ifndef CONFIG_QCOM_KGSL_IDLE_TIMEOUT\n#define CONFIG_QCOM_KGSL_IDLE_TIMEOUT 80\n#endif\n' + s
+    return s
+rw('adreno.c', adreno)
+print('graphics fixups done')

@@ -71,6 +71,12 @@ def fix(s):
     s = RE_SIGL.sub(lambda m: 'dma_fence_signal_locked(%s); rc = 0;' % m.group(1), s)
     s = RE_SIG.sub(lambda m: 'dma_fence_signal(%s); rc = 0;' % m.group(1), s)
     s = RE_ARRAY.sub(lambda m: 'dma_fence_array_create(%s)' % m.group(1).rstrip().rstrip(','), s)
+    if re.search(r'\bof_(fwnode_handle|device_is_compatible|property_read|parse_phandle|find_node_by_path|node_put|find_compatible_node)\b', s) and 'linux/of.h' not in s:
+        m = re.search(r'^#define pr_fmt[^\n]*\n', s, re.M)
+        if m:
+            s = s[:m.end()] + '#include <linux/of.h>\n' + s[m.end():]
+        else:
+            s = '#include <linux/of.h>\n' + s
     return s
 
 for dp, dn, fn in os.walk(root):
