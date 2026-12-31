@@ -41,4 +41,12 @@ def drv(s):
         if m2: s = s[:m2.start()] + stub + s[m2.start():]
     return s
 rw('msm/msm_drv.c', drv)
+
+def mi_panel(s):
+    # 7.3 外部模块不能使用内核内部 IRQ 头（irq_to_desc / irq_settings_is_level / desc->istate）
+    s = s.replace('#include "kernel/irq/internals.h"\n', '')
+    s = re.sub(r'\n\s*struct irq_desc \*desc;', '', s)
+    s = re.sub(r'\n\s*desc = irq_to_desc\([^;]+\);\n\s*if \(!irq_settings_is_level\(desc\)\)\n\s*desc->istate &= ~IRQS_PENDING;', '', s)
+    return s
+rw('msm/mi_disp/mi_dsi_panel.c', mi_panel)
 print('display fixups:', changed if changed else 'none')
