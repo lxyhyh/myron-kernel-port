@@ -5,7 +5,6 @@ on:
   pull_request:
     branches: [ main ]
 
-# 只保留最新一次运行，避免刷 Actions
 concurrency:
   group: kernel-build-${{ github.ref }}
   cancel-in-progress: true
@@ -15,10 +14,9 @@ permissions:
 
 jobs:
   build-4k:
+    name: build-4k
     runs-on: ubuntu-24.04
     timeout-minutes: 240
-    env:
-      PAGES: 4k
     steps:
       - uses: actions/checkout@v4
 
@@ -34,9 +32,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.ccache
-          key: ccache-4k-${{ hashFiles('configs/**', 'patches/**') }}
+          key: ccache-kb4k-${{ hashFiles('configs/**', 'patches/**') }}
           restore-keys: |
-            ccache-4k-
+            ccache-kb4k-
             ccache-
 
       - name: Install toolchain and build deps
@@ -44,21 +42,17 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential bc bison flex libssl-dev libelf-dev \
-            python3 xz-utils curl ca-certificates dwarves cpio kmod zstd \
-            libdw-dev pkg-config ccache
+            python3 xz-utils curl ca-certificates cpio kmod zstd \
+            libdw-dev pkg-config ccache gcc-aarch64-linux-gnu
           if curl -fsSL https://apt.llvm.org/llvm.sh -o /tmp/llvm.sh; then
             sudo bash /tmp/llvm.sh 21 || true
           fi
           if [ -d /usr/lib/llvm-21/bin ]; then echo '/usr/lib/llvm-21/bin' >> "$GITHUB_PATH"; fi
           clang --version | head -1
-          ccache --version | head -1
 
       - name: Build newer pahole (BTF for 7.3)
         run: |
-          # Ubuntu 24.04 自带 dwarves 1.25 太旧，生成 BTF 会卡在 per-CPU 4096 上限；
-          # 从源码装新版本，而不是关 CONFIG_DEBUG_INFO_BTF。
-          sudo apt-get install -y --no-install-recommends \
-            cmake libdw-dev libelf-dev zlib1g-dev libbz2-dev liblzma-dev libnuma-dev pkg-config
+          sudo apt-get install -y --no-install-recommends cmake libbz2-dev liblzma-dev libnuma-dev
           git clone --depth 1 https://github.com/acmel/dwarves.git /tmp/dwarves
           cmake -S /tmp/dwarves -B /tmp/dwarves/build -DCMAKE_BUILD_TYPE=Release >/dev/null
           cmake --build /tmp/dwarves/build -j"$(nproc)" >/dev/null
@@ -81,20 +75,19 @@ jobs:
 
       - name: Prepare GKI build stubs
         run: |
-          # 小米/kleaf 生成的文件，普通 make 构建没有；用空文件代替，不改配置
           touch trees/ack-7.3/abi_symbollist.raw
           touch trees/ack-7.3/protected_module_names_list
 
       - name: Apply patch series
         run: bash scripts/apply-series.sh --apply --tree trees/ack-7.3
 
-      - name: Configure (${{ env.PAGES }})
-        run: bash scripts/build-config.sh ${{ env.PAGES }} --ci --resolve --tree trees/ack-7.3
+      - name: Configure (4k)
+        run: bash scripts/build-config.sh 4k --ci --resolve --tree trees/ack-7.3
 
       - name: Verify page size setting
         run: |
-          CFG="out/config-${{ env.PAGES }}.resolved.config"
-          if [ "${{ env.PAGES }}" = "16k" ]; then WANT=CONFIG_ARM64_16K_PAGES; else WANT=CONFIG_ARM64_4K_PAGES; fi
+          CFG="out/config-4k.resolved.config"
+          if [ "4k" = "16k" ]; then WANT=CONFIG_ARM64_16K_PAGES; else WANT=CONFIG_ARM64_4K_PAGES; fi
           grep -q "^${WANT}=y" "$CFG" || { echo "::error::页大小配置不符: $CFG"; grep -E 'CONFIG_ARM64_(4K|16K|64K)_PAGES|CONFIG_ARM64_VA_BITS=' "$CFG"; exit 1; }
           grep -E 'CONFIG_ARM64_(4K|16K|64K)_PAGES|CONFIG_ARM64_VA_BITS=' "$CFG"
 
@@ -104,28 +97,26 @@ jobs:
           export CCACHE_DIR="$HOME/.ccache"
           ccache --max-size=3G
           cd trees/ack-7.3
-          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" Image 2>&1 | tee "../../build-${{ env.PAGES }}.log"
-          ccache -s >> "../../build-${{ env.PAGES }}.log" || true
+          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" Image 2>&1 | tee "../../build-4k.log"
+          ccache -s >> "../../build-4k.log" || true
+
 
       - name: Upload build outputs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: kernel-${{ env.PAGES }}
+          name: kernel-4k
           if-no-files-found: warn
           path: |
             trees/ack-7.3/arch/arm64/boot/Image
-            out/config-${{ env.PAGES }}.resolved.config
-            build-${{ env.PAGES }}.log
-
+            out/config-4k.resolved.config
+            build-4k.log
 
   build-16k:
     name: build-16k
     needs: build-4k
     runs-on: ubuntu-24.04
     timeout-minutes: 240
-    env:
-      PAGES: 16k
     steps:
       - uses: actions/checkout@v4
 
@@ -141,9 +132,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.ccache
-          key: ccache-16k-${{ hashFiles('configs/**', 'patches/**') }}
+          key: ccache-kb16k-${{ hashFiles('configs/**', 'patches/**') }}
           restore-keys: |
-            ccache-16k-
+            ccache-kb16k-
             ccache-
 
       - name: Install toolchain and build deps
@@ -151,28 +142,52 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential bc bison flex libssl-dev libelf-dev \
-            python3 xz-utils curl ca-certificates dwarves cpio kmod zstd \
-            libdw-dev pkg-config ccache
+            python3 xz-utils curl ca-certificates cpio kmod zstd \
+            libdw-dev pkg-config ccache gcc-aarch64-linux-gnu
           if curl -fsSL https://apt.llvm.org/llvm.sh -o /tmp/llvm.sh; then
             sudo bash /tmp/llvm.sh 21 || true
           fi
           if [ -d /usr/lib/llvm-21/bin ]; then echo '/usr/lib/llvm-21/bin' >> "$GITHUB_PATH"; fi
           clang --version | head -1
-          ccache --version | head -1
+
+      - name: Build newer pahole (BTF for 7.3)
+        run: |
+          sudo apt-get install -y --no-install-recommends cmake libbz2-dev liblzma-dev libnuma-dev
+          git clone --depth 1 https://github.com/acmel/dwarves.git /tmp/dwarves
+          cmake -S /tmp/dwarves -B /tmp/dwarves/build -DCMAKE_BUILD_TYPE=Release >/dev/null
+          cmake --build /tmp/dwarves/build -j"$(nproc)" >/dev/null
+          sudo cmake --install /tmp/dwarves/build >/dev/null
+          sudo ldconfig
+          pahole --version
+
+      - name: Install Rust toolchain (CONFIG_RUST=y)
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          "$HOME/.cargo/bin/rustc" --version
+          if ! command -v bindgen >/dev/null 2>&1; then
+            "$HOME/.cargo/bin/cargo" install --locked bindgen-cli --version 0.69.5 || "$HOME/.cargo/bin/cargo" install --locked bindgen-cli
+          fi
+          bindgen --version || true
 
       - name: Fetch ACK 7.3 base
         run: bash scripts/fetch-ack.sh
 
+      - name: Prepare GKI build stubs
+        run: |
+          touch trees/ack-7.3/abi_symbollist.raw
+          touch trees/ack-7.3/protected_module_names_list
+
       - name: Apply patch series
         run: bash scripts/apply-series.sh --apply --tree trees/ack-7.3
 
-      - name: Configure (${{ env.PAGES }})
-        run: bash scripts/build-config.sh ${{ env.PAGES }} --ci --resolve --tree trees/ack-7.3
+      - name: Configure (16k)
+        run: bash scripts/build-config.sh 16k --ci --resolve --tree trees/ack-7.3
 
       - name: Verify page size setting
         run: |
-          CFG="out/config-${{ env.PAGES }}.resolved.config"
-          if [ "${{ env.PAGES }}" = "16k" ]; then WANT=CONFIG_ARM64_16K_PAGES; else WANT=CONFIG_ARM64_4K_PAGES; fi
+          CFG="out/config-16k.resolved.config"
+          if [ "16k" = "16k" ]; then WANT=CONFIG_ARM64_16K_PAGES; else WANT=CONFIG_ARM64_4K_PAGES; fi
           grep -q "^${WANT}=y" "$CFG" || { echo "::error::页大小配置不符: $CFG"; grep -E 'CONFIG_ARM64_(4K|16K|64K)_PAGES|CONFIG_ARM64_VA_BITS=' "$CFG"; exit 1; }
           grep -E 'CONFIG_ARM64_(4K|16K|64K)_PAGES|CONFIG_ARM64_VA_BITS=' "$CFG"
 
@@ -182,16 +197,17 @@ jobs:
           export CCACHE_DIR="$HOME/.ccache"
           ccache --max-size=3G
           cd trees/ack-7.3
-          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" Image 2>&1 | tee "../../build-${{ env.PAGES }}.log"
-          ccache -s >> "../../build-${{ env.PAGES }}.log" || true
+          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" Image 2>&1 | tee "../../build-16k.log"
+          ccache -s >> "../../build-16k.log" || true
+
 
       - name: Upload build outputs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: kernel-${{ env.PAGES }}
+          name: kernel-16k
           if-no-files-found: warn
           path: |
             trees/ack-7.3/arch/arm64/boot/Image
-            out/config-${{ env.PAGES }}.resolved.config
-            build-${{ env.PAGES }}.log
+            out/config-16k.resolved.config
+            build-16k.log

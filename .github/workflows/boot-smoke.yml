@@ -1,7 +1,5 @@
 name: boot-smoke
 
-# 编译（4K 通过后再编 16K）+ QEMU(TCG) 启动 + 串口审计。
-
 on:
   workflow_dispatch:
   pull_request:
@@ -19,8 +17,6 @@ jobs:
     name: build-4k
     runs-on: ubuntu-24.04
     timeout-minutes: 240
-    env:
-      PAGES: 4k
     steps:
       - uses: actions/checkout@v4
 
@@ -41,25 +37,20 @@ jobs:
             ccache-smoke-4k-
             ccache-
 
-      - name: Install toolchain
+      - name: Install toolchain and build deps
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential bc bison flex libssl-dev libelf-dev \
-            python3 xz-utils curl ca-certificates dwarves cpio zstd \
+            python3 xz-utils curl ca-certificates cpio kmod zstd \
             libdw-dev pkg-config ccache gcc-aarch64-linux-gnu
-          if curl -fsSL https://apt.llvm.org/llvm.sh -o /tmp/llvm.sh; then
-            sudo bash /tmp/llvm.sh 21 || true
-          fi
+          if curl -fsSL https://apt.llvm.org/llvm.sh -o /tmp/llvm.sh; then sudo bash /tmp/llvm.sh 21 || true; fi
           if [ -d /usr/lib/llvm-21/bin ]; then echo '/usr/lib/llvm-21/bin' >> "$GITHUB_PATH"; fi
           clang --version | head -1
 
       - name: Build newer pahole (BTF for 7.3)
         run: |
-          # Ubuntu 24.04 自带 dwarves 1.25 太旧，生成 BTF 会卡在 per-CPU 4096 上限；
-          # 从源码装新版本，而不是关 CONFIG_DEBUG_INFO_BTF。
-          sudo apt-get install -y --no-install-recommends \
-            cmake libdw-dev libelf-dev zlib1g-dev libbz2-dev liblzma-dev libnuma-dev pkg-config
+          sudo apt-get install -y --no-install-recommends cmake libbz2-dev liblzma-dev libnuma-dev
           git clone --depth 1 https://github.com/acmel/dwarves.git /tmp/dwarves
           cmake -S /tmp/dwarves -B /tmp/dwarves/build -DCMAKE_BUILD_TYPE=Release >/dev/null
           cmake --build /tmp/dwarves/build -j"$(nproc)" >/dev/null
@@ -82,15 +73,14 @@ jobs:
 
       - name: Prepare GKI build stubs
         run: |
-          # 小米/kleaf 生成的文件，普通 make 构建没有；用空文件代替，不改配置
           touch trees/ack-7.3/abi_symbollist.raw
           touch trees/ack-7.3/protected_module_names_list
 
       - name: Apply patch series
         run: bash scripts/apply-series.sh --apply --tree trees/ack-7.3
 
-      - name: Configure (${{ env.PAGES }})
-        run: bash scripts/build-config.sh ${{ env.PAGES }} --ci --resolve --tree trees/ack-7.3
+      - name: Configure (4k)
+        run: bash scripts/build-config.sh 4k --ci --resolve --tree trees/ack-7.3
 
       - name: Build Image (ACK 7.3, ccache)
         run: |
@@ -98,21 +88,22 @@ jobs:
           export CCACHE_DIR="$HOME/.ccache"
           ccache --max-size=3G
           cd trees/ack-7.3
-          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" Image 2>&1 | tee "../../build-${{ env.PAGES }}.log"
+          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" Image 2>&1 | tee "../../build-4k.log"
+          ccache -s >> "../../build-4k.log" || true
 
       - name: Build initramfs
-        run: bash scripts/build-initramfs.sh out/initramfs-${{ env.PAGES }} BOOT_TEST_OK
+        run: bash scripts/build-initramfs.sh out/initramfs-4k BOOT_TEST_OK
 
       - name: Upload boot inputs
         uses: actions/upload-artifact@v4
         with:
-          name: boot-inputs-${{ env.PAGES }}
+          name: boot-inputs-4k
           if-no-files-found: error
           path: |
             trees/ack-7.3/arch/arm64/boot/Image
-            out/initramfs-${{ env.PAGES }}/initramfs.cpio.gz
-            out/config-${{ env.PAGES }}.resolved.config
-            build-${{ env.PAGES }}.log
+            out/initramfs-4k/initramfs.cpio.gz
+            out/config-4k.resolved.config
+            build-4k.log
 
 
   build-16k:
@@ -120,8 +111,6 @@ jobs:
     needs: build-4k
     runs-on: ubuntu-24.04
     timeout-minutes: 240
-    env:
-      PAGES: 16k
     steps:
       - uses: actions/checkout@v4
 
@@ -142,27 +131,50 @@ jobs:
             ccache-smoke-16k-
             ccache-
 
-      - name: Install toolchain
+      - name: Install toolchain and build deps
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential bc bison flex libssl-dev libelf-dev \
-            python3 xz-utils curl ca-certificates dwarves cpio zstd \
+            python3 xz-utils curl ca-certificates cpio kmod zstd \
             libdw-dev pkg-config ccache gcc-aarch64-linux-gnu
-          if curl -fsSL https://apt.llvm.org/llvm.sh -o /tmp/llvm.sh; then
-            sudo bash /tmp/llvm.sh 21 || true
-          fi
+          if curl -fsSL https://apt.llvm.org/llvm.sh -o /tmp/llvm.sh; then sudo bash /tmp/llvm.sh 21 || true; fi
           if [ -d /usr/lib/llvm-21/bin ]; then echo '/usr/lib/llvm-21/bin' >> "$GITHUB_PATH"; fi
           clang --version | head -1
+
+      - name: Build newer pahole (BTF for 7.3)
+        run: |
+          sudo apt-get install -y --no-install-recommends cmake libbz2-dev liblzma-dev libnuma-dev
+          git clone --depth 1 https://github.com/acmel/dwarves.git /tmp/dwarves
+          cmake -S /tmp/dwarves -B /tmp/dwarves/build -DCMAKE_BUILD_TYPE=Release >/dev/null
+          cmake --build /tmp/dwarves/build -j"$(nproc)" >/dev/null
+          sudo cmake --install /tmp/dwarves/build >/dev/null
+          sudo ldconfig
+          pahole --version
+
+      - name: Install Rust toolchain (CONFIG_RUST=y)
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          "$HOME/.cargo/bin/rustc" --version
+          if ! command -v bindgen >/dev/null 2>&1; then
+            "$HOME/.cargo/bin/cargo" install --locked bindgen-cli --version 0.69.5 || "$HOME/.cargo/bin/cargo" install --locked bindgen-cli
+          fi
+          bindgen --version || true
 
       - name: Fetch ACK 7.3 base
         run: bash scripts/fetch-ack.sh
 
+      - name: Prepare GKI build stubs
+        run: |
+          touch trees/ack-7.3/abi_symbollist.raw
+          touch trees/ack-7.3/protected_module_names_list
+
       - name: Apply patch series
         run: bash scripts/apply-series.sh --apply --tree trees/ack-7.3
 
-      - name: Configure (${{ env.PAGES }})
-        run: bash scripts/build-config.sh ${{ env.PAGES }} --ci --resolve --tree trees/ack-7.3
+      - name: Configure (16k)
+        run: bash scripts/build-config.sh 16k --ci --resolve --tree trees/ack-7.3
 
       - name: Build Image (ACK 7.3, ccache)
         run: |
@@ -170,21 +182,22 @@ jobs:
           export CCACHE_DIR="$HOME/.ccache"
           ccache --max-size=3G
           cd trees/ack-7.3
-          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" Image 2>&1 | tee "../../build-${{ env.PAGES }}.log"
+          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" Image 2>&1 | tee "../../build-16k.log"
+          ccache -s >> "../../build-16k.log" || true
 
       - name: Build initramfs
-        run: bash scripts/build-initramfs.sh out/initramfs-${{ env.PAGES }} BOOT_TEST_OK
+        run: bash scripts/build-initramfs.sh out/initramfs-16k BOOT_TEST_OK
 
       - name: Upload boot inputs
         uses: actions/upload-artifact@v4
         with:
-          name: boot-inputs-${{ env.PAGES }}
+          name: boot-inputs-16k
           if-no-files-found: error
           path: |
             trees/ack-7.3/arch/arm64/boot/Image
-            out/initramfs-${{ env.PAGES }}/initramfs.cpio.gz
-            out/config-${{ env.PAGES }}.resolved.config
-            build-${{ env.PAGES }}.log
+            out/initramfs-16k/initramfs.cpio.gz
+            out/config-16k.resolved.config
+            build-16k.log
 
 
   boot-4k:
@@ -192,13 +205,11 @@ jobs:
     needs: build-4k
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    env:
-      PAGES: 4k
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: boot-inputs-${{ env.PAGES }}
+          name: boot-inputs-4k
 
       - name: Install QEMU
         run: |
@@ -211,13 +222,13 @@ jobs:
           set -uo pipefail
           IMG="$(find . -name Image -type f | head -1)"
           INITRD="$(find . -name initramfs.cpio.gz -type f | head -1)"
-          LOG="boot-${{ env.PAGES }}.log"
+          LOG="boot-4k.log"
           qemu-system-aarch64 \
             -machine virt -cpu max -m 2048 -smp 2 -accel tcg \
             -kernel "$IMG" -initrd "$INITRD" \
             -append "console=ttyAMA0 earlycon=pl011,0x09000000 loglevel=8 panic=-1 rdinit=/init" \
             -display none -serial "file:${LOG}" -monitor none -no-reboot \
-            -D "qemu-debug-${{ env.PAGES }}.log" </dev/null &
+            -D "qemu-debug-4k.log" </dev/null &
           PID=$!
           ok=0
           for i in $(seq 1 600); do
@@ -232,15 +243,15 @@ jobs:
 
       - name: Audit boot log
         if: always()
-        run: bash scripts/audit-boot-log.sh "boot-${{ env.PAGES }}.log" "Linux version 7.3" BOOT_TEST_OK
+        run: bash scripts/audit-boot-log.sh "boot-4k.log" "Linux version 7.3" BOOT_TEST_OK
 
       - name: Upload boot log
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: boot-log-${{ env.PAGES }}
+          name: boot-log-4k
           if-no-files-found: warn
-          path: boot-${{ env.PAGES }}.log
+          path: boot-4k.log
 
 
   boot-16k:
@@ -248,13 +259,11 @@ jobs:
     needs: build-16k
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    env:
-      PAGES: 16k
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: boot-inputs-${{ env.PAGES }}
+          name: boot-inputs-16k
 
       - name: Install QEMU
         run: |
@@ -267,13 +276,13 @@ jobs:
           set -uo pipefail
           IMG="$(find . -name Image -type f | head -1)"
           INITRD="$(find . -name initramfs.cpio.gz -type f | head -1)"
-          LOG="boot-${{ env.PAGES }}.log"
+          LOG="boot-16k.log"
           qemu-system-aarch64 \
             -machine virt -cpu max -m 2048 -smp 2 -accel tcg \
             -kernel "$IMG" -initrd "$INITRD" \
             -append "console=ttyAMA0 earlycon=pl011,0x09000000 loglevel=8 panic=-1 rdinit=/init" \
             -display none -serial "file:${LOG}" -monitor none -no-reboot \
-            -D "qemu-debug-${{ env.PAGES }}.log" </dev/null &
+            -D "qemu-debug-16k.log" </dev/null &
           PID=$!
           ok=0
           for i in $(seq 1 600); do
@@ -288,12 +297,13 @@ jobs:
 
       - name: Audit boot log
         if: always()
-        run: bash scripts/audit-boot-log.sh "boot-${{ env.PAGES }}.log" "Linux version 7.3" BOOT_TEST_OK
+        run: bash scripts/audit-boot-log.sh "boot-16k.log" "Linux version 7.3" BOOT_TEST_OK
 
       - name: Upload boot log
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: boot-log-${{ env.PAGES }}
+          name: boot-log-16k
           if-no-files-found: warn
-          path: boot-${{ env.PAGES }}.log
+          path: boot-16k.log
+
