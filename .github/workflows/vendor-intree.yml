@@ -1,0 +1,102 @@
+name: vendor-intree
+
+# 入树构建：把厂商子系统放进 ACK 树，随内核一起编译（用于 audio/dataipa/wlan 这类目录级 obj-y 的模块）。
+on:
+  workflow_dispatch:
+    inputs:
+      modules:
+        description: '要入树的模块（空格分隔，如 audio-kernel）'
+        required: true
+        default: audio-kernel
+
+concurrency:
+  group: vendor-intree-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  intree:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore ACK source cache
+        uses: actions/cache@v4
+        with:
+          path: trees/ack-7.3
+          key: ack-${{ hashFiles('configs/ack-branch') }}
+          restore-keys: |
+            ack-
+
+      - name: Restore ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: ccache-kb4k-v1
+          restore-keys: |
+            ccache-kb4k-
+            ccache-
+
+      - name: Install toolchain and build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential bc bison flex libssl-dev libelf-dev \
+            python3 xz-utils curl ca-certificates cpio kmod zstd \
+            libdw-dev pkg-config ccache gcc-aarch64-linux-gnu libc6-dev-arm64-cross
+          if curl -fsSL https://apt.llvm.org/llvm.sh -o /tmp/llvm.sh; then sudo bash /tmp/llvm.sh 21 || true; fi
+          if [ -d /usr/lib/llvm-21/bin ]; then echo '/usr/lib/llvm-21/bin' >> "$GITHUB_PATH"; fi
+          clang --version | head -1
+
+      - name: Build newer pahole (BTF for 7.3)
+        run: |
+          sudo apt-get install -y --no-install-recommends cmake libbz2-dev liblzma-dev libnuma-dev
+          git clone --depth 1 https://github.com/acmel/dwarves.git /tmp/dwarves
+          cmake -S /tmp/dwarves -B /tmp/dwarves/build -DCMAKE_BUILD_TYPE=Release >/dev/null
+          cmake --build /tmp/dwarves/build -j"$(nproc)" >/dev/null
+          sudo cmake --install /tmp/dwarves/build >/dev/null
+          sudo ldconfig
+          pahole --version
+
+      - name: Install Rust toolchain (CONFIG_RUST=y)
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          "$HOME/.cargo/bin/rustc" --version
+          if ! command -v bindgen >/dev/null 2>&1; then "$HOME/.cargo/bin/cargo" install --locked bindgen-cli --version 0.69.5 || "$HOME/.cargo/bin/cargo" install --locked bindgen-cli; fi
+
+      - name: Fetch sources
+        run: |
+          bash scripts/fetch-ack.sh
+          bash scripts/fetch-platform.sh --vendor
+          touch trees/ack-7.3/abi_symbollist.raw trees/ack-7.3/protected_module_names_list
+
+      - name: Apply patch series
+        run: bash scripts/apply-series.sh --apply --tree trees/ack-7.3
+
+      - name: Configure (4k)
+        run: bash scripts/build-config.sh 4k --ci --resolve --tree trees/ack-7.3
+
+      - name: Integrate vendor trees
+        run: bash scripts/vendor-intree.sh ${{ inputs.modules }}
+
+      - name: Build Image + modules (in-tree)
+        run: |
+          set -o pipefail
+          export CCACHE_DIR="$HOME/.ccache"
+          ccache --max-size=4G
+          cd trees/ack-7.3
+          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" Image modules 2>&1 | tee ../../intree-build.log || { echo '构建失败'; tail -80 ../../intree-build.log; exit 1; }
+          echo '== 产出的厂商模块:'
+          find vendor/qcom -name '*.ko' | head -40
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vendor-intree-log
+          if-no-files-found: warn
+          path: intree-build.log
