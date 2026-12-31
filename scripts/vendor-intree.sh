@@ -45,7 +45,7 @@ fi
 # 根 Kbuild 加 obj-y += vendor/（这是 7.3 统一构建真正遍历目录的地方）
 sed -i '/^obj-y[[:space:]]*+= vendor\//d' "$ACK/Kbuild"
 if ! grep -q '^obj-y[[:space:]]*+= vendor/' "$ACK/Kbuild"; then
-  sed -i '/^obj-y[[:space:]]*+= crypto\//a obj-y\t\t\t+= vendor/' "$ACK/Kbuild"
+  sed -i '/^obj-y[[:space:]]*+= crypto\//a obj-y += vendor/' "$ACK/Kbuild"
   grep -n 'vendor/' "$ACK/Kbuild"
 fi
 
