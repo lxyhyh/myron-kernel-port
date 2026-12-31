@@ -1,0 +1,170 @@
+name: boot-smoke
+
+# 冒烟专用：直接拉取 kernel-build 已构建好的 Image 跑 QEMU，不重新编译内核。
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'kernel-build 的 run id（留空=最近一次成功构建）'
+        required: false
+        default: ''
+
+concurrency:
+  group: boot-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  boot-4k:
+    name: boot-4k
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve kernel-build run
+        id: resolve
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -n "${{ inputs.run_id }}" ]; then
+            RID="${{ inputs.run_id }}"
+          else
+            RID=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow kernel-build.yml --status success --limit 1 --json databaseId -q '.[0].databaseId')
+          fi
+          echo "使用 build run: $RID"
+          echo "RID=$RID" >> "$GITHUB_ENV"
+
+      - name: Download prebuilt kernel artifact (不重新构建)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p artifacts
+          gh run download "$RID" --repo "$GITHUB_REPOSITORY" --name kernel-4k --dir artifacts
+          find artifacts -name Image -exec ls -l {} \;
+
+      - name: Install QEMU and cross tools (only for initramfs)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-arm qemu-system-data qemu-efi-aarch64 gcc-aarch64-linux-gnu libc6-dev-arm64-cross cpio
+          qemu-system-aarch64 --version
+
+      - name: Build initramfs
+        run: bash scripts/build-initramfs.sh out/initramfs-4k BOOT_TEST_OK
+
+      - name: Boot in QEMU (TCG)
+        run: |
+          set -uo pipefail
+          IMG="$(find artifacts -name Image -type f | head -1)"
+          INITRD="$(find out/initramfs-4k -name initramfs.cpio.gz | head -1)"
+          LOG="boot-4k.log"
+          echo "kernel=$IMG initrd=$INITRD"
+          qemu-system-aarch64 \
+            -machine virt -cpu max -m 2048 -smp 2 -accel tcg -nodefaults -vga none -nic none \
+            -kernel "$IMG" -initrd "$INITRD" \
+            -append "console=ttyAMA0 earlycon=pl011,0x09000000 loglevel=8 panic=-1 rdinit=/init" \
+            -display none -serial "file:${LOG}" -monitor none -no-reboot \
+            -D "qemu-debug-4k.log" </dev/null &
+          PID=$!
+          ok=0
+          for i in $(seq 1 600); do
+            if grep -q BOOT_TEST_OK "$LOG" 2>/dev/null; then ok=1; echo "BOOT_TEST_OK after ${i}s"; break; fi
+            if ! kill -0 "$PID" 2>/dev/null; then echo "QEMU exited after ${i}s"; break; fi
+            sleep 1
+          done
+          kill "$PID" 2>/dev/null || true
+          wait "$PID" 2>/dev/null || true
+          tail -n 120 "$LOG" 2>/dev/null || true
+          [ "$ok" = 1 ] || { echo '::error::QEMU 启动没有输出 BOOT_TEST_OK'; exit 1; }
+
+      - name: Audit boot log
+        if: always()
+        run: bash scripts/audit-boot-log.sh "boot-4k.log" "Linux version 7.3" BOOT_TEST_OK
+
+      - name: Upload boot log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boot-log-4k
+          if-no-files-found: warn
+          path: boot-4k.log
+
+
+  boot-16k:
+    name: boot-16k
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve kernel-build run
+        id: resolve
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -n "${{ inputs.run_id }}" ]; then
+            RID="${{ inputs.run_id }}"
+          else
+            RID=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow kernel-build.yml --status success --limit 1 --json databaseId -q '.[0].databaseId')
+          fi
+          echo "使用 build run: $RID"
+          echo "RID=$RID" >> "$GITHUB_ENV"
+
+      - name: Download prebuilt kernel artifact (不重新构建)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p artifacts
+          gh run download "$RID" --repo "$GITHUB_REPOSITORY" --name kernel-16k --dir artifacts
+          find artifacts -name Image -exec ls -l {} \;
+
+      - name: Install QEMU and cross tools (only for initramfs)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-arm qemu-system-data qemu-efi-aarch64 gcc-aarch64-linux-gnu libc6-dev-arm64-cross cpio
+          qemu-system-aarch64 --version
+
+      - name: Build initramfs
+        run: bash scripts/build-initramfs.sh out/initramfs-16k BOOT_TEST_OK
+
+      - name: Boot in QEMU (TCG)
+        run: |
+          set -uo pipefail
+          IMG="$(find artifacts -name Image -type f | head -1)"
+          INITRD="$(find out/initramfs-16k -name initramfs.cpio.gz | head -1)"
+          LOG="boot-16k.log"
+          echo "kernel=$IMG initrd=$INITRD"
+          qemu-system-aarch64 \
+            -machine virt -cpu max -m 2048 -smp 2 -accel tcg -nodefaults -vga none -nic none \
+            -kernel "$IMG" -initrd "$INITRD" \
+            -append "console=ttyAMA0 earlycon=pl011,0x09000000 loglevel=8 panic=-1 rdinit=/init" \
+            -display none -serial "file:${LOG}" -monitor none -no-reboot \
+            -D "qemu-debug-16k.log" </dev/null &
+          PID=$!
+          ok=0
+          for i in $(seq 1 600); do
+            if grep -q BOOT_TEST_OK "$LOG" 2>/dev/null; then ok=1; echo "BOOT_TEST_OK after ${i}s"; break; fi
+            if ! kill -0 "$PID" 2>/dev/null; then echo "QEMU exited after ${i}s"; break; fi
+            sleep 1
+          done
+          kill "$PID" 2>/dev/null || true
+          wait "$PID" 2>/dev/null || true
+          tail -n 120 "$LOG" 2>/dev/null || true
+          [ "$ok" = 1 ] || { echo '::error::QEMU 启动没有输出 BOOT_TEST_OK'; exit 1; }
+
+      - name: Audit boot log
+        if: always()
+        run: bash scripts/audit-boot-log.sh "boot-16k.log" "Linux version 7.3" BOOT_TEST_OK
+
+      - name: Upload boot log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boot-log-16k
+          if-no-files-found: warn
+          path: boot-16k.log
+
