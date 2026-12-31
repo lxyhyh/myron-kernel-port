@@ -68,3 +68,16 @@
 ## display-drivers 结果
 
 2026-12-31 16:09（run 52996276598）：**源码编译通过**（SDE/DSI/DP/rotator/HFI/mi_disp 全量，167+ 文件，modpost 缺符号表未产出 .ko）。
+## 厂商模块编译进度（2026-12-31 16:30）
+
+| 模块 | 结果 | 备注 |
+| --- | --- | --- |
+| display-drivers | ✅ 源码编译通过 | 167+ 文件，run 52996276598 |
+| video-driver | ✅ 源码编译通过 | run 52997770328 |
+| camera-kernel | ✅ 源码编译通过 | run 52999191143 |
+| synx-kernel | ✅ 源码编译通过 | |
+| touch-drivers | ✅ 源码编译通过 | |
+| graphics-kernel | 收敛中 | fence_value_str / KGSL 配置已处理 |
+| audio-kernel | ⛔ 结构性阻塞 | 顶层 Kbuild 为目录级 obj-y，外部构建不展开 |
+| dataipa | ⛔ 结构性阻塞 | Makefile 仅 obj-$(CONFIG_ARCH_QCOM) += drivers/platform/msm/ |
+| wlan / eva / securemsm | 探针中 | |
