@@ -18,8 +18,7 @@ RE_FBRE = re.compile(r'drm_fb_helper_restore_fbdev_mode_unlocked\(([^,()]+)\)')
 RE_COOL = re.compile(r'(?<!devm_)thermal_of_cooling_device_register\(([^,]+),')
 
 def fix(s):
-    s = re.sub(r'drm_crtc_wait_one_vblank\(([^()]*->dev)\)', r'drm_crtc_wait_one_vblank(\1->primary)', s)
-    s = re.sub(r'drm_atomic_private_obj_init\(\s*([^,]+),\s*([^,]+),\s*([^,]+),\s*[^)]+\)', r'drm_atomic_private_obj_init(\1, \2, \3)', s)
+    s = re.sub(r'drm_atomic_private_obj_init\(([^,]+),([^,]+),\s*(?:&[A-Za-z_][\w>.-]*|\(void \*\)[^,]+),\s*([^)]+)\)', r'drm_atomic_private_obj_init(\1,\2, \3)', s)
     if 'drm_bridge_funcs' in s:
         s = s.replace('.pre_enable', '.atomic_pre_enable').replace('.post_disable', '.atomic_post_disable')
         s = re.sub(r'\n\s*\.disable\s*=\s*(\w+),', r'\n\t.atomic_disable = \1,', s)
@@ -28,6 +27,7 @@ def fix(s):
         s = re.sub(r'(static\s+int\s+\w+)\(struct drm_bridge \*bridge,\s*enum drm_bridge_attach_flags flags\)', r'\1(struct drm_bridge *bridge, struct drm_encoder *encoder, enum drm_bridge_attach_flags flags)', s)
     s = re.sub(r'if \(([^)]*)->ops->timeline_value_str\)\s*\n\s*\1->ops->timeline_value_str\([^;]*;', '', s)
     s = s.replace('drm_wait_one_vblank(', 'drm_crtc_wait_one_vblank(')
+    s = re.sub(r'drm_crtc_wait_one_vblank\(([^()]*->dev)\)', r'drm_crtc_wait_one_vblank(\1->primary)', s)
     s = re.sub(r'drm_atomic_get_existing_(crtc|plane|connector)_state\(', r'drm_atomic_get_new_\1_state(', s)
     if 'of_node_to_fwnode' in s and 'linux/of.h' not in s:
         s = '#include <linux/of.h>\n' + s

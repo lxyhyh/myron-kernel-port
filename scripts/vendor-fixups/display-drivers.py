@@ -173,7 +173,8 @@ def dp_mst(s):
     s = s.replace('.post_disable = ', '.atomic_post_disable = ')
     s = re.sub(r'\n\s*\.disable\s*=\s*(\w+),', r'\n\t.atomic_disable = \1,', s)
     s = re.sub(r'\n\s*\.enable\s*=\s*(\w+),', r'\n\t.atomic_enable = \1,', s)
-    s = re.sub(r'static void (\w+)\(struct drm_bridge \*bridge\)', r'static void \1(struct drm_bridge *bridge, struct drm_atomic_commit *state)', s)
+    s = re.sub(r'static void (\w+)\(\s*struct drm_bridge \*(\w+)\s*\)', r'static void \1(struct drm_bridge *\2, struct drm_atomic_commit *state)', s)
+    s = re.sub(r'static int (\w+)\(\s*struct drm_bridge \*(\w+),\s*enum drm_bridge_attach_flags (\w+)\s*\)', r'static int \1(struct drm_bridge *\2, struct drm_encoder *encoder, enum drm_bridge_attach_flags \3)', s)
     s = s.replace('\t\t\t\t    &dp_mst_bridge_state_funcs);', '\t\t\t\t    );')
     return s
 for _rel in ['msm/dp/dp_mst_drm.c']:
