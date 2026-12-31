@@ -27,6 +27,12 @@ for m in "${MODULES[@]}"; do
   fi
   # 厂商 Kbuild 里的 obj-y += ./ 会让 7.3 的 kbuild 无限递归，删掉
   find "$dst" -name Kbuild -exec sed -i '/^[[:space:]]*obj-y[[:space:]]*+=[[:space:]]*\.\/[[:space:]]*$/d' {} + 2>/dev/null || true
+  if [ "${VENDOR_AS_MODULES:-0}" = "1" ]; then
+    find "$dst" -name Kbuild -o -name Makefile | while read -r f; do
+      sed -i -E '/^[[:space:]]*obj-y[[:space:]]*:?\+?=[[:space:]]*\.\/?[[:space:]]*$/d; s/^([[:space:]]*)obj-y([[:space:]]*:?\+?=)/\1obj-m\2/' "$f"
+    done
+    log "已转换为模块构建: $m"
+  fi
   log "已入树: vendor/qcom/$m"
 done
 

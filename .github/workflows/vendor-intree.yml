@@ -8,6 +8,10 @@ on:
         description: '要入树的模块（空格分隔，如 audio-kernel）'
         required: true
         default: audio-kernel
+      as_modules:
+        description: '把 obj-y 转成 obj-m（产出 .ko，1=是）'
+        required: false
+        default: '0'
 
 concurrency:
   group: vendor-intree-${{ github.ref }}
@@ -81,7 +85,7 @@ jobs:
         run: bash scripts/build-config.sh 4k --ci --resolve --tree trees/ack-7.3
 
       - name: Integrate vendor trees
-        run: bash scripts/vendor-intree.sh ${{ inputs.modules }}
+        run: VENDOR_AS_MODULES=${{ inputs.as_modules }} bash scripts/vendor-intree.sh ${{ inputs.modules }}
 
       - name: Build Image + modules (in-tree)
         run: |
@@ -91,7 +95,8 @@ jobs:
           cd trees/ack-7.3
           make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" Image modules 2>&1 | tee ../../intree-build.log || { echo '构建失败'; tail -80 ../../intree-build.log; exit 1; }
           echo '== 产出的厂商模块:'
-          find vendor/qcom -name '*.ko' | head -40
+          find vendor/qcom -name '*.ko' | head -60
+          echo "ko 总数: $(find vendor/qcom -name '*.ko' | wc -l)"
 
       - name: Upload build log
         if: always()
