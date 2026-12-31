@@ -20,6 +20,11 @@ mkdir -p "$(dirname "$DST")"
 cp -a "$SRC" "$DST"
 log "源码已拷到 $DST"
 
+if [ -f "$ROOT/scripts/vendor-fixups/$MOD.py" ]; then
+  log "应用 7.3 兼容修补: $MOD"
+  python3 "$ROOT/scripts/vendor-fixups/$MOD.py" "$DST"
+fi
+
 # 厂商 Kbuild 普遍依赖 <子系统>_ROOT 变量指向源码根（如 SYNX_ROOT/DISPLAY_ROOT/TOUCH_ROOT）
 PREFIX=$(echo "$MOD" | cut -d- -f1 | tr "[:lower:]" "[:upper:]" | tr "-" "_")
 ROOTVAR="${PREFIX}_ROOT=$DST"
