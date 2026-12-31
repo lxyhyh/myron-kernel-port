@@ -36,7 +36,7 @@ def fix(s):
     s = re.sub(r'WARN_ON\(!mutex_is_locked\(&[^;]*struct_mutex\)\);', '(void)0;', s)
     s = re.sub(r'mutex_lock\(&[^;]*struct_mutex\);', '(void)0;', s)
     s = s.replace('mutex_lock(&dev->struct_mutex);', '/* 7.3: struct_mutex removed */')
-    s = s.replace('mutex_unlock(&dev->struct_mutex);', '/* 7.3: struct_mutex removed */')
+    s = re.sub(r'mutex_unlock\(&[^;]*struct_mutex\);', '(void)0;', s)
     s = re.sub(r'= mutex_lock_interruptible\(&dev->struct_mutex\);', '= 0;', s)
     s = RE_COOL.sub(lambda m: 'thermal_of_cooling_device_register(%s, 0,' % m.group(1), s)
     s = RE_KLOCK.sub('kfree(dma_fence_spinlock(fence));', s)
