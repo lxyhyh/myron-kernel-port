@@ -12,7 +12,7 @@ MODULES=("$@")
 [ ${#MODULES[@]} -gt 0 ] || die "至少给一个模块名，如 audio-kernel"
 
 mkdir -p "$ACK/vendor/qcom"
-printf 'obj-y += qcom/\n' > "$ACK/vendor/Kbuild"
+if [ "${VENDOR_AS_MODULES:-0}" = "1" ]; then printf 'obj-m += qcom/\n' > "$ACK/vendor/Kbuild"; else printf 'obj-y += qcom/\n' > "$ACK/vendor/Kbuild"; fi
 for m in "${MODULES[@]}"; do
   src="$SRCROOT/$m"
   dst="$ACK/vendor/qcom/$m"
@@ -56,9 +56,9 @@ if ! grep -q '^core-y += vendor/' "$ACK/Makefile"; then
 fi
 
 # 根 Kbuild 加 obj-y += vendor/（这是 7.3 统一构建真正遍历目录的地方）
-sed -i '/^obj-y[[:space:]]*+= vendor\//d' "$ACK/Kbuild"
-if ! grep -q '^obj-y[[:space:]]*+= vendor/' "$ACK/Kbuild"; then
-  sed -i '/^obj-y[[:space:]]*+= crypto\//a obj-y += vendor/' "$ACK/Kbuild"
+sed -i '/^obj-[ym][[:space:]]*+= vendor\//d' "$ACK/Kbuild"
+if ! grep -q '^obj-[ym][[:space:]]*+= vendor/' "$ACK/Kbuild"; then
+  if [ "${VENDOR_AS_MODULES:-0}" = "1" ]; then sed -i '/^obj-y[[:space:]]*+= crypto\//a obj-m += vendor/' "$ACK/Kbuild"; else sed -i '/^obj-y[[:space:]]*+= crypto\//a obj-y += vendor/' "$ACK/Kbuild"; fi
   grep -n 'vendor/' "$ACK/Kbuild"
 fi
 
