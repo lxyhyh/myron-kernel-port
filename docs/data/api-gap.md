@@ -53,3 +53,14 @@
 - touch-drivers：源码编译通过（预修补后一次通过）；
 - display-drivers：核心 24 个文件（msm core + mi_disp）编译通过；
 - display 的 sde/dsi/dp 需要显式打开 `CONFIG_DRM_MSM_SDE/DSI/DP` 才参与编译，正在验证。
+## display 适配新增映射（7.3）
+
+| 6.12 | 7.3 |
+| --- | --- |
+| `drm_bridge_funcs.pre_enable/enable/disable/post_disable` | `atomic_pre_enable/atomic_enable/atomic_disable/atomic_post_disable`（参数 `struct drm_atomic_commit *`） |
+| `drm_bridge_funcs.attach(bridge, flags)` | `attach(bridge, encoder, flags)` |
+| `drm_panel_init()`（内核导出） | 内核改 static；模块内自实现等价初始化 |
+| `clk_ops.round_rate` | 移除；生成 `determine_rate` 适配（调用原 round_rate） |
+| `vb2_ops.wait_prepare/wait_finish` | 移除 |
+| `struct drm_device.struct_mutex` | 移除（锁语义需真机验证） |
+| `pfn_t` / `__pfn_to_pfn_t` | 移除；`vmf_insert_mixed(vma, addr, pfn)` |
