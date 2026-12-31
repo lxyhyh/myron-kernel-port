@@ -66,7 +66,7 @@ jobs:
           qemu-system-aarch64 \
             -machine virt -cpu max -m 2048 -smp 2 -accel tcg -nodefaults -vga none -nic none \
             -kernel "$IMG" -initrd "$INITRD" \
-            -append "console=ttyAMA0 earlycon=pl011,0x09000000 loglevel=8 panic=-1 rdinit=/init" \
+            -append "console=ttyAMA0 earlycon=pl011,0x09000000 loglevel=8 ignore_loglevel initcall_debug panic=-1 rdinit=/init" \
             -display none -serial "file:${LOG}" -monitor none -no-reboot \
             -D "qemu-debug-4k.log" </dev/null &
           PID=$!
@@ -141,7 +141,7 @@ jobs:
           qemu-system-aarch64 \
             -machine virt -cpu max -m 2048 -smp 2 -accel tcg -nodefaults -vga none -nic none \
             -kernel "$IMG" -initrd "$INITRD" \
-            -append "console=ttyAMA0 earlycon=pl011,0x09000000 loglevel=8 panic=-1 rdinit=/init" \
+            -append "console=ttyAMA0 earlycon=pl011,0x09000000 loglevel=8 ignore_loglevel initcall_debug panic=-1 rdinit=/init" \
             -display none -serial "file:${LOG}" -monitor none -no-reboot \
             -D "qemu-debug-16k.log" </dev/null &
           PID=$!
