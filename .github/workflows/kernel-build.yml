@@ -105,7 +105,7 @@ jobs:
           ccache --max-size=3G
           cd trees/ack-7.3
           make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" Image 2>&1 | tee "../../build-${{ env.PAGES }}.log"
-          ccache -s | head -10 >> "../../build-${{ env.PAGES }}.log"
+          ccache -s >> "../../build-${{ env.PAGES }}.log" || true
 
       - name: Upload build outputs
         if: always()
@@ -183,7 +183,7 @@ jobs:
           ccache --max-size=3G
           cd trees/ack-7.3
           make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" Image 2>&1 | tee "../../build-${{ env.PAGES }}.log"
-          ccache -s | head -10 >> "../../build-${{ env.PAGES }}.log"
+          ccache -s >> "../../build-${{ env.PAGES }}.log" || true
 
       - name: Upload build outputs
         if: always()
