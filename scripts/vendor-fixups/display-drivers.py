@@ -63,7 +63,7 @@ def dsi_drm(s):
     s = re.sub(r'static int dsi_bridge_attach\(struct drm_bridge \*bridge,\s*enum drm_bridge_attach_flags flags\)',
                'static int dsi_bridge_attach(struct drm_bridge *bridge, struct drm_encoder *encoder, enum drm_bridge_attach_flags flags)', s)
     s = re.sub(r'static void (dsi_bridge_(?:pre_)?enable|dsi_bridge_disable|dsi_bridge_post_disable)\(struct drm_bridge \*bridge\)',
-               r'static void \1(struct drm_bridge *bridge, struct drm_atomic_state *state)', s)
+               r'static void \1(struct drm_bridge *bridge, struct drm_atomic_commit *state)', s)
     return s
 rw('msm/dsi/dsi_drm.c', dsi_drm)
 
@@ -82,7 +82,7 @@ def dsi_panel(s):
             '}\n')
     ms = list(re.finditer(r'^#include [<"][^>"]+[>"]', s, re.M))
     if ms:
-        s = s[:ms[-1].end()] + shim + s[ms[-1].end():]
+        s = s[:ms[0].end()] + shim + s[ms[0].end():]
     return s
 rw('msm/dsi/dsi_panel.c', dsi_panel)
 print('display fixups:', changed if changed else 'none')
