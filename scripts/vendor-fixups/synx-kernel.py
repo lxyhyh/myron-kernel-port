@@ -32,7 +32,7 @@ def fence_fix(s):
     s = RE_SIGL.sub(lambda m: 'dma_fence_signal_locked(%s); rc = 0;' % m.group(1), s)
     s = RE_SIG.sub(lambda m: 'dma_fence_signal(%s); rc = 0;' % m.group(1), s)
     s = RE_ARRAY.sub(lambda m: 'dma_fence_array_create(%s)' % m.group(1).rstrip().rstrip(','), s)
-    s = s.replace('struct synx_entry_64 *entry, *curr;', 'struct synx_entry_64 *entry = NULL, *curr;')
+    s = re.sub(r'struct synx_entry_64 \*entry, \*curr;', 'struct synx_entry_64 *entry = NULL, *curr;', s)
     return s
 
 for p in walk_c():
