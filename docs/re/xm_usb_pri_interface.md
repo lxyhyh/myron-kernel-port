@@ -41,3 +41,13 @@ cleanup_module
 ```
 
 > 状态：静态反汇编笔记，未重写代码、未编译。
+
+## 语义还原（增量）
+
+- USB gadget function 驱动，注册 usb function 名 `xmpriusbinterface`（alias 可见）。
+- 文件操作：`xm_read`/`xm_write`/`xm_ioctl`，通过 `copy_from_user/copy_to_user` 传递，内部有 `xm_complete_set_string`、延迟工作。
+- 日志里出现 `bRequest/wIndex/wValue/wLength` → 处理 EP0 控制请求（function setup）。
+- 原始源码：`soc-repo/drivers/usb/gadget/function/xm_usb_pri_interface.c`，公开树无。
+- 用途推断：小米私有 USB 接口（可能用于产测/诊断），非日常必需。
+
+重写要点：照 USB function API 实现 alloc_inst/alloc_func/bind/unbind/setup，外加字符设备读写/ioctl。
