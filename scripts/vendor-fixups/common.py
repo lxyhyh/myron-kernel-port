@@ -18,6 +18,8 @@ RE_FBRE = re.compile(r'drm_fb_helper_restore_fbdev_mode_unlocked\(([^,()]+)\)')
 RE_COOL = re.compile(r'(?<!devm_)thermal_of_cooling_device_register\(([^,]+),')
 
 def fix(s):
+    s = s.replace('drm_wait_one_vblank(', 'drm_crtc_wait_one_vblank(')
+    s = s.replace('drm_atomic_get_existing_crtc_state(', 'drm_atomic_get_new_crtc_state(')
     if '#include <linux/pm_wakeup.h>' in s and 'linux/device.h' not in s:
         s = s.replace('#include <linux/pm_wakeup.h>', '#include <linux/device.h>\n#include <linux/pm_wakeup.h>', 1)
     s = re.sub(r'\n\s*\.fence_value_str\s*=\s*\w+,', '', s)

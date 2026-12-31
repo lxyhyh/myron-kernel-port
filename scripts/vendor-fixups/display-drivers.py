@@ -148,4 +148,11 @@ if not os.path.exists(_shim):
         '#define CLKFLAG_NORETAIN_MEM 0x0\n'
         '#endif\n'
         'int qcom_clk_set_flags(struct clk *clk, unsigned long flags);\n')
+
+def sde_misc(s):
+    s = re.sub(r'irq_domain_add_linear\(([^,]+),', r'irq_domain_create_linear(of_node_to_fwnode(\1),', s)
+    s = s.replace('\tstruct sde_rm_pp_cfg *pp_cfg;', '\tstruct sde_rm_pp_cfg *pp_cfg = NULL;')
+    return s
+for _rel in ['msm/sde/sde_core_irq.c', 'msm/sde/sde_rm.c']:
+    rw(_rel, sde_misc)
 print('display fixups:', changed if changed else 'none')
