@@ -18,6 +18,7 @@ def fix(s):
     s = s.replace('struct drm_atomic_state', 'struct drm_atomic_commit')
     s = s.replace('drm_atomic_state_alloc', 'drm_atomic_commit_alloc')
     s = s.replace('drm_atomic_state_put', 'drm_atomic_commit_put')
+    s = re.sub(r'\bdrm_atomic_state_([a-z_]+)', r'drm_atomic_commit_\1', s)
     if 'DRM_DEBUG_ATOMIC' in s and 'drm_print.h' not in s:
         s = s.replace('#include <drm/drm_atomic.h>', '#include <drm/drm_atomic.h>\n#include <drm/drm_print.h>', 1)
     s = s.replace('strncpy(', 'strscpy(')
