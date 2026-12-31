@@ -23,14 +23,18 @@ def fix(s):
         s = s.replace('.pre_enable', '.atomic_pre_enable').replace('.post_disable', '.atomic_post_disable')
         s = re.sub(r'\n\s*\.disable\s*=\s*(\w+),', r'\n\t.atomic_disable = \1,', s)
         s = re.sub(r'\n\s*\.enable\s*=\s*(\w+),', r'\n\t.atomic_enable = \1,', s)
-        s = re.sub(r'(static\s+void\s+\w+)\(struct drm_bridge \*bridge\)', r'\1(struct drm_bridge *bridge, struct drm_atomic_commit *state)', s)
+        s = re.sub(r'(static\s+void\s+\w+)\(\s*struct drm_bridge \*(\w+)\s*\)', r'\1(struct drm_bridge *\2, struct drm_atomic_commit *state)', s)
         s = re.sub(r'(static\s+int\s+\w+)\(struct drm_bridge \*bridge,\s*enum drm_bridge_attach_flags flags\)', r'\1(struct drm_bridge *bridge, struct drm_encoder *encoder, enum drm_bridge_attach_flags flags)', s)
     s = re.sub(r'if \(([^)]*)->ops->timeline_value_str\)\s*\n\s*\1->ops->timeline_value_str\([^;]*;', '', s)
     s = s.replace('drm_wait_one_vblank(', 'drm_crtc_wait_one_vblank(')
     s = re.sub(r'drm_crtc_wait_one_vblank\(([^()]*->dev)\)', r'drm_crtc_wait_one_vblank(\1->primary)', s)
     s = re.sub(r'drm_atomic_get_existing_(crtc|plane|connector)_state\(', r'drm_atomic_get_new_\1_state(', s)
     if 'of_node_to_fwnode' in s and 'linux/of.h' not in s:
-        s = '#include <linux/of.h>\n' + s
+        m = re.search(r'^#define pr_fmt[^\n]*\n', s, re.M)
+        if m:
+            s = s[:m.end()] + '#include <linux/of.h>\n' + s[m.end():]
+        else:
+            s = '#include <linux/of.h>\n' + s
     if '#include <linux/pm_wakeup.h>' in s and 'linux/device.h' not in s:
         s = s.replace('#include <linux/pm_wakeup.h>', '#include <linux/device.h>\n#include <linux/pm_wakeup.h>', 1)
     s = re.sub(r'\n\s*\.fence_value_str\s*=\s*\w+,', '', s)
