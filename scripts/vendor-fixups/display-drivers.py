@@ -164,4 +164,16 @@ def sde_rm2(s):
     return s.replace('const struct sde_pingpong_cfg *pp_cfg;', 'const struct sde_pingpong_cfg *pp_cfg = NULL;')
 rw('msm/sde/sde_rm.c', sde_rm2)
 
+
+def dp_mst(s):
+    s = s.replace('drm_crtc_wait_one_vblank(drm_enc->dev)', 'drm_crtc_wait_one_vblank(drm_enc->dev->primary)')
+    s = s.replace('.pre_enable   = ', '.atomic_pre_enable   = ')
+    s = s.replace('.post_disable = ', '.atomic_post_disable = ')
+    s = re.sub(r'\n\s*\.disable\s*=\s*(\w+),', r'\n\t.atomic_disable = \1,', s)
+    s = re.sub(r'\n\s*\.enable\s*=\s*(\w+),', r'\n\t.atomic_enable = \1,', s)
+    s = re.sub(r'static void (\w+)\(struct drm_bridge \*bridge\)', r'static void \1(struct drm_bridge *bridge, struct drm_atomic_commit *state)', s)
+    s = s.replace('\t\t\t\t    &dp_mst_bridge_state_funcs);', '\t\t\t\t    );')
+    return s
+for _rel in ['msm/dp/dp_mst_drm.c']:
+    rw(_rel, dp_mst)
 print('display fixups:', changed if changed else 'none')
