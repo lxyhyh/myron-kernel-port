@@ -13,4 +13,12 @@ def fence(s):
     return s
 for p in g.glob(os.path.join(root, 'driver/vidc/src/msm_vidc_fence.c')):
     rw(p, fence)
+
+def v4l2(s):
+    s = s.replace('.vidioc_queryctrl               = msm_v4l2_queryctrl,\n', '')
+    s = s.replace('v4l2_fh_add(&inst->fh);', 'v4l2_fh_add(&inst->fh, NULL); /* TODO 7.3: filp */')
+    s = s.replace('v4l2_fh_del(&inst->fh);', 'v4l2_fh_del(&inst->fh, NULL); /* TODO 7.3: filp */')
+    return s
+for p in g.glob(os.path.join(root, 'driver/**/*.c'), recursive=True):
+    rw(p, v4l2)
 print('video fixups done')
