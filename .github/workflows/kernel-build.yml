@@ -30,7 +30,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential bc bison flex libssl-dev libelf-dev \
-            python3 xz-utils curl ca-certificates dwarves cpio kmod zstd
+            python3 xz-utils curl ca-certificates dwarves cpio kmod zstd libdw-dev pkg-config
           if curl -fsSL https://apt.llvm.org/llvm.sh -o /tmp/llvm.sh; then
             sudo bash /tmp/llvm.sh 21 || true
           fi
@@ -61,6 +61,7 @@ jobs:
 
       - name: Build Image (ACK 7.3)
         run: |
+          set -o pipefail
           cd trees/ack-7.3
           make -j"$(nproc)" ARCH=arm64 LLVM=1 Image 2>&1 | tee "../../build-${{ matrix.pages }}.log"
 
