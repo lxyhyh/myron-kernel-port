@@ -37,7 +37,7 @@ LOG="$ROOT/out/vendor-probe-$MOD.log"
 mkdir -p "$ROOT/out"
 log "用 ACK 编 $MOD（日志 $LOG）"
 ( cd "$DST" && make -C "$DST" KERNEL_SRC="$ACK" M="$DST" ARCH=arm64 LLVM=1 \
-    KCFLAGS="-Wno-missing-prototypes" \
+    KCFLAGS="-Wno-missing-prototypes" KBUILD_MODPOST_WARN=1 \
     KBUILD_OPTIONS="$CFGS" modules ) 2>&1 | tee "$LOG" | tail -80
 
 if grep -qE 'Error [0-9]|error:' "$LOG"; then
