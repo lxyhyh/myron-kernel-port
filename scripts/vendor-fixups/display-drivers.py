@@ -113,7 +113,7 @@ def clk_ops_adapter(s):
     return s
 
 import glob as _glob
-for _f in _glob.glob(os.path.join(root, 'msm/dsi/dsi_pll_*.c')) + glob.glob(os.path.join(root, 'msm/dp/edp_pll_*.c')):
+for _f in _glob.glob(os.path.join(root, 'msm/dsi/dsi_pll_*.c')) + _glob.glob(os.path.join(root, 'msm/dp/edp_pll_*.c')):
     _rel = os.path.relpath(_f, root)
     rw(_rel, clk_ops_adapter)
 def sde_fence(s):
@@ -152,6 +152,8 @@ if not os.path.exists(_shim):
 def sde_misc(s):
     s = re.sub(r'irq_domain_add_linear\(([^,]+),', r'irq_domain_create_linear(of_node_to_fwnode(\1),', s)
     s = s.replace('\tstruct sde_rm_pp_cfg *pp_cfg;', '\tstruct sde_rm_pp_cfg *pp_cfg = NULL;')
+    if 'of_node_to_fwnode' in s and 'linux/of.h' not in s:
+        s = '#include <linux/of.h>\n' + s
     return s
 for _rel in ['msm/sde/sde_core_irq.c', 'msm/sde/sde_rm.c']:
     rw(_rel, sde_misc)
