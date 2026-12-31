@@ -47,7 +47,7 @@ PREFIX=$(echo "$MOD" | cut -d- -f1 | tr "[:lower:]" "[:upper:]" | tr "-" "_")
 ROOTVAR="${PREFIX}_ROOT=$DST"
 log "ROOT 变量: $ROOTVAR"
 
-CFGS="$ROOTVAR"
+CFGS="$ROOTVAR TARGET_SUPPORT=genericarmv8"
 for c in "$@"; do CFGS="$CFGS $c"; done
 
 LOG="$ROOT/out/vendor-probe-$MOD.log"
