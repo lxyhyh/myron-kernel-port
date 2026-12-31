@@ -7,6 +7,7 @@ set -euo pipefail
 OUT="${1:?用法: build-initramfs.sh <输出目录> [标记]}"
 MARK="${2:-BOOT_TEST_OK}"
 mkdir -p "$OUT"
+OUT="$(cd "$OUT" && pwd)"   # 转绝对路径：后面会 cd 进临时目录
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
