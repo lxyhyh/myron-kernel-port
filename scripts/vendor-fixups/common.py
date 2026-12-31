@@ -33,6 +33,7 @@ def fix(s):
     s = RE_FBRE.sub(lambda m: 'drm_fb_helper_restore_fbdev_mode_unlocked(%s, false)' % m.group(1), s)
     s = s.replace('mutex_lock(&dev->struct_mutex);', '/* 7.3: struct_mutex removed */')
     s = s.replace('mutex_unlock(&dev->struct_mutex);', '/* 7.3: struct_mutex removed */')
+    s = re.sub(r'= mutex_lock_interruptible\(&dev->struct_mutex\);', '= 0;', s)
     s = RE_COOL.sub(lambda m: 'thermal_of_cooling_device_register(%s, 0,' % m.group(1), s)
     s = RE_KLOCK.sub('kfree(dma_fence_spinlock(fence));', s)
     s = RE_FLOCK.sub(r'dma_fence_spinlock(\1->fence)', s)
