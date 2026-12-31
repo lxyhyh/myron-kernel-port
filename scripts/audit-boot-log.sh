@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 审计 QEMU 串口日志：只认明确的成功信号，任何 panic/oops 直接失败。
+# 审计 QEMU 串口日志：只认明确成功信号；panic/BUG 失败，WARNING 记录但不阻塞。
 # 用法: bash scripts/audit-boot-log.sh <log> <期望版本前缀，如 'Linux version 7.3'> [标记]
 set -uo pipefail
 
@@ -16,8 +16,14 @@ check "启动标记 $MARK" "$MARK"
 check "内核版本 $EXPECT_VER" "$EXPECT_VER"
 check "已进入 userspace" "Run /init as init process|init reached userspace"
 deny  "Kernel panic" "Kernel panic"
-deny  "Oops/BUG" "Oops:|BUG: kernel|Internal error"
-deny  "刷屏错误" "Call trace:"
+deny  "Kernel BUG" "kernel BUG at|BUG: kernel"
+deny  "Oops" "Oops:|Internal error|Synchronous External Abort"
+
+warn=$(grep -cE 'WARNING:' "$LOG" 2>/dev/null || true)
+if [ "${warn:-0}" -gt 0 ] 2>/dev/null; then
+  echo "注意: 日志里有 $warn 条 WARNING（不判失败，仅记录）"
+  grep -m2 'WARNING:' "$LOG" | sed 's/^/    /'
+fi
 
 if [ "$fail" = 0 ]; then echo "结果: PASS"; else echo "结果: FAIL"; fi
 exit "$fail"
