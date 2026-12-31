@@ -34,10 +34,12 @@ done
   for m in "${MODULES[@]}"; do echo "obj-y += $m/"; done
 } > "$ACK/vendor/qcom/Kbuild"
 
-# 顶层 Makefile 加 core-y += vendor/（幂等）
+# 顶层 Makefile 加 core-y += vendor/（必须插在 vmlinux-deps 计算之前）
+sed -i '/^core-y += vendor\//d' "$ACK/Makefile"
 if ! grep -q '^core-y += vendor/' "$ACK/Makefile"; then
-  printf '\ncore-y += vendor/\n' >> "$ACK/Makefile"
-  log "ACK Makefile 已追加 core-y += vendor/"
+  sed -i '0,/^core-y += kernel\/ mm\/ fs\/ ipc\/ security\/ crypto\/ block\//s//&\ncore-y += vendor\//' "$ACK/Makefile"
+  grep -n '^core-y' "$ACK/Makefile" | head -5
+  log "ACK Makefile 已在 core-y 主行后插入 vendor/"
 fi
 
 log "入树完成: ${MODULES[*]}"
