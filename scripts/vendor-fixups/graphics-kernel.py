@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """graphics-kernel (KGSL) 的 7.3 适配。"""
-import os, sys
+import os, sys, re
 root = sys.argv[1]
 def rw(rel, fn):
     p = os.path.join(root, rel)
@@ -27,5 +27,6 @@ def kgsl_sync_unused(s):
     for fn in ['kgsl_sync_timeline_value_str', 'kgsl_sync_fence_value_str', 'kgsl_syncsource_fence_value_str']:
         s = s.replace('static void %s(' % fn, 'static void __maybe_unused %s(' % fn)
     return s
+rw('kgsl_sync.c', kgsl_sync)
 rw('kgsl_sync.c', kgsl_sync_unused)
 print('graphics fixups done')
