@@ -18,6 +18,8 @@ RE_FBRE = re.compile(r'drm_fb_helper_restore_fbdev_mode_unlocked\(([^,()]+)\)')
 RE_COOL = re.compile(r'(?<!devm_)thermal_of_cooling_device_register\(([^,]+),')
 
 def fix(s):
+    s = re.sub(r'\n\s*\.fence_value_str\s*=\s*\w+,', '', s)
+    s = re.sub(r'\n\s*\.timeline_value_str\s*=\s*\w+,', '', s)
     s = re.sub(r'\n\s*\.wait_prepare\s*=\s*vb2_ops_wait_prepare,', '', s)
     s = re.sub(r'\n\s*\.wait_finish\s*=\s*vb2_ops_wait_finish,', '', s)
     s = s.replace('#include <linux/pfn_t.h>\n', '')

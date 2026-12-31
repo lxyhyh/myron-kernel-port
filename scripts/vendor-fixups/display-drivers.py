@@ -116,4 +116,10 @@ import glob as _glob
 for _f in _glob.glob(os.path.join(root, 'msm/dsi/dsi_pll_*.c')):
     _rel = os.path.relpath(_f, root)
     rw(_rel, clk_ops_adapter)
+def sde_fence(s):
+    for fn in ['sde_fence_value_str', 'sde_fence_timeline_value_str']:
+        s = s.replace('static void %s(' % fn, 'static void __maybe_unused %s(' % fn)
+    return s
+rw('msm/sde/sde_fence.c', sde_fence)
+
 print('display fixups:', changed if changed else 'none')
