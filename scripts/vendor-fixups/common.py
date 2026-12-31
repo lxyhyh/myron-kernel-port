@@ -20,6 +20,8 @@ RE_COOL = re.compile(r'(?<!devm_)thermal_of_cooling_device_register\(([^,]+),')
 def fix(s):
     s = s.replace('of_node_to_fwnode(', 'of_fwnode_handle(')
     s = s.replace('in_irq(', 'in_hardirq(')
+    s = s.replace('del_timer_sync(', 'timer_delete_sync(')
+    s = s.replace('del_timer(', 'timer_delete(')
     s = re.sub(r'drm_atomic_private_obj_init\(([^,]+),([^,]+),\s*(?:&[A-Za-z_][\w>.-]*|\(void \*\)[^,]+),\s*([^)]+)\)', r'drm_atomic_private_obj_init(\1,\2, \3)', s)
     if 'drm_bridge_funcs' in s:
         s = s.replace('.pre_enable', '.atomic_pre_enable').replace('.post_disable', '.atomic_post_disable')

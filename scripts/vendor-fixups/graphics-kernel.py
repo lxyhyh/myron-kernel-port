@@ -20,6 +20,10 @@ def kgsl_sync(s):
              '\t\tlen += scnprintf(name + len, max_size - len, ": ");\n'
              '\t\tf->ops->fence_value_str(f, name + len, max_size - len);\n'
              '\t}\n')
-    return s.replace(block, '')
+    s = s.replace(block, '')
+    s = s.replace('\tlen += scnprintf(name + len, max_size - len, ": ");', '')
+    if 'int len = scnprintf(name, max_size' in s:
+        s = s.replace('\tif (f->ops->fence_value_str) {', '\t(void)len;\n\tif (0) {')
+    return s
 rw('kgsl_sync.c', kgsl_sync)
 print('graphics fixups done')
