@@ -100,6 +100,13 @@ jobs:
       - name: Build initramfs
         run: bash scripts/build-initramfs.sh out/initramfs-4k BOOT_TEST_OK
 
+      - name: Report build artifact
+        run: |
+          ls -l trees/ack-7.3/arch/arm64/boot/Image
+          file trees/ack-7.3/arch/arm64/boot/Image
+          sha256sum trees/ack-7.3/arch/arm64/boot/Image
+          grep -E 'CONFIG_ARM64_(4K|16K|64K)_PAGES|CONFIG_ARM64_VA_BITS=|CONFIG_RUST=|CONFIG_DEBUG_INFO_BTF=|CONFIG_SCHED_CLASS_EXT=' out/config-*.resolved.config
+
       - name: Upload boot inputs
         uses: actions/upload-artifact@v4
         with:
@@ -193,6 +200,13 @@ jobs:
 
       - name: Build initramfs
         run: bash scripts/build-initramfs.sh out/initramfs-16k BOOT_TEST_OK
+
+      - name: Report build artifact
+        run: |
+          ls -l trees/ack-7.3/arch/arm64/boot/Image
+          file trees/ack-7.3/arch/arm64/boot/Image
+          sha256sum trees/ack-7.3/arch/arm64/boot/Image
+          grep -E 'CONFIG_ARM64_(4K|16K|64K)_PAGES|CONFIG_ARM64_VA_BITS=|CONFIG_RUST=|CONFIG_DEBUG_INFO_BTF=|CONFIG_SCHED_CLASS_EXT=' out/config-*.resolved.config
 
       - name: Upload boot inputs
         uses: actions/upload-artifact@v4
