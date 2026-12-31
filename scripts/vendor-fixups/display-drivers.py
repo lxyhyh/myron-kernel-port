@@ -113,7 +113,7 @@ def clk_ops_adapter(s):
     return s
 
 import glob as _glob
-for _f in _glob.glob(os.path.join(root, 'msm/dsi/dsi_pll_*.c')):
+for _f in _glob.glob(os.path.join(root, 'msm/dsi/dsi_pll_*.c')) + glob.glob(os.path.join(root, 'msm/dp/edp_pll_*.c')):
     _rel = os.path.relpath(_f, root)
     rw(_rel, clk_ops_adapter)
 def sde_fence(s):
