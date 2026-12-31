@@ -1,0 +1,32 @@
+# 升级前 API 缺口预检（不依赖编译）
+
+方法：从官方 `vendor_dlkm` 的 402 个 `.ko` 提取未定义符号（厂商模块需要的内核 API），再对比 ACK 6.12 与 ACK 7.3 的 `EXPORT_SYMBOL*`。
+
+## 数字
+
+- 厂商模块需要的内核符号：**4,546** 个；
+- ACK 7.3 仍以原名导出：3,437；
+- 6.12 有、7.3 不再原名导出：**109 个**，其中：
+  - 19 个是宏/改名（源码编译自动适配，如 `alloc_workqueue_noprof`、`mutex_init_generic`、`debugfs_create_file_*`、`snd_soc_register_component_*`）；
+  - 90 个需要逐个核实（见 `out/api-gap-classified.json`，仓库外）。
+
+## 需要重点处理的真实 API 变更（按子系统）
+
+| 子系统 | 变更 | 影响 |
+| --- | --- | --- |
+| dma-fence | `fence->lock` 移除、`dma_fence_array_create` 去参、`enable_sw_signaling` 改名、`signal*` 返回 void | synx/display/相机/视频 |
+| timer | `init_timer_key` 改名 `timer_init_key`（宏） | 全厂 |
+| debugfs | `debugfs_create_file` 变为宏，新增 `_short/_size/_unsafe` | 全厂 |
+| GPIO | `devm_gpio_request` 移除，改用 `devm_gpio_request_one` | touch/传感器 |
+| workqueue | `alloc_workqueue` 宏化（`_noprof`） | 全厂 |
+| sound | `snd_soc_register_component` 宏化、`snd_soc_dapm_kcontrol_*` 变更 | audio |
+| crypto | `crypto_shash_update/final` 不再导出（源码仍可调） | securemsm |
+| iommu | `iommu_domain_alloc` 需传 bus | 相机/显示 |
+| page | `page_pinner_*` 移除 | 显示/相机 |
+| net | `skb_add_rx_frag_netmem`、`napi_gro_*` 变更 | wlan/dataipa |
+
+## 结论
+
+- 这些缺口**不需要靠 CI 一次次试**：符号级差异已经量化，可按子系统批量修；
+- CI 只用来确认批量修完的结果，不再承担“发现问题”的职责；
+- synx 已经编译+链接通过，卡在 modpost 缺内核 `Module.symvers`，已改为复用 `kernel-build` 产物的符号表。
