@@ -15,6 +15,11 @@ RE_GPIO = re.compile(r'devm_gpio_request\(([^,]+),([^,]+),([^)]+)\)')
 RE_COOL = re.compile(r'(?<!devm_)thermal_of_cooling_device_register\(([^,]+),')
 
 def fix(s):
+    s = s.replace('struct drm_atomic_state', 'struct drm_atomic_commit')
+    s = s.replace('drm_atomic_state_alloc', 'drm_atomic_commit_alloc')
+    s = s.replace('drm_atomic_state_put', 'drm_atomic_commit_put')
+    if 'DRM_DEBUG_ATOMIC' in s and 'drm_print.h' not in s:
+        s = s.replace('#include <drm/drm_atomic.h>', '#include <drm/drm_atomic.h>\n#include <drm/drm_print.h>', 1)
     s = s.replace('strncpy(', 'strscpy(')
     s = RE_GPIO.sub(lambda m: 'devm_gpio_request_one(%s,%s, GPIOF_IN,%s)' % (m.group(1), m.group(2), m.group(3)), s)
     s = RE_COOL.sub(lambda m: 'thermal_of_cooling_device_register(%s, 0,' % m.group(1), s)
