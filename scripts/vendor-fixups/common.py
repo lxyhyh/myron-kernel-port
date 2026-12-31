@@ -14,6 +14,7 @@ RE_ARRAY = re.compile(r'dma_fence_array_create\(([^;()]*(?:\([^()]*\)[^;()]*)*),
 RE_GPIO = re.compile(r'devm_gpio_request\(([^,]+),([^,]+),([^)]+)\)')
 RE_FMTINFO = re.compile(r'drm_get_format_info\(([^,]+),\s*mode_cmd\)')
 RE_FBFILL = re.compile(r'drm_helper_mode_fill_fb_struct\(([^,]+),\s*([^,]+),\s*mode_cmd\)')
+RE_FBRE = re.compile(r'drm_fb_helper_restore_fbdev_mode_unlocked\(([^,()]+)\)')
 RE_COOL = re.compile(r'(?<!devm_)thermal_of_cooling_device_register\(([^,]+),')
 
 def fix(s):
@@ -29,6 +30,9 @@ def fix(s):
     s = RE_GPIO.sub(lambda m: 'devm_gpio_request_one(%s,%s, GPIOF_IN,%s)' % (m.group(1), m.group(2), m.group(3)), s)
     s = RE_FMTINFO.sub(lambda m: 'drm_get_format_info(%s, mode_cmd->pixel_format, mode_cmd->modifier[0])' % m.group(1), s)
     s = RE_FBFILL.sub(lambda m: 'drm_helper_mode_fill_fb_struct(%s, %s, info, mode_cmd)' % (m.group(1), m.group(2)), s)
+    s = RE_FBRE.sub(lambda m: 'drm_fb_helper_restore_fbdev_mode_unlocked(%s, false)' % m.group(1), s)
+    s = s.replace('mutex_lock(&dev->struct_mutex);', '/* 7.3: struct_mutex removed */')
+    s = s.replace('mutex_unlock(&dev->struct_mutex);', '/* 7.3: struct_mutex removed */')
     s = RE_COOL.sub(lambda m: 'thermal_of_cooling_device_register(%s, 0,' % m.group(1), s)
     s = RE_KLOCK.sub('kfree(dma_fence_spinlock(fence));', s)
     s = RE_FLOCK.sub(r'dma_fence_spinlock(\1->fence)', s)
