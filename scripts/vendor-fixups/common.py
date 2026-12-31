@@ -18,6 +18,7 @@ RE_FBRE = re.compile(r'drm_fb_helper_restore_fbdev_mode_unlocked\(([^,()]+)\)')
 RE_COOL = re.compile(r'(?<!devm_)thermal_of_cooling_device_register\(([^,]+),')
 
 def fix(s):
+    s = s.replace('of_node_to_fwnode(', 'of_fwnode_handle(')
     s = re.sub(r'drm_atomic_private_obj_init\(([^,]+),([^,]+),\s*(?:&[A-Za-z_][\w>.-]*|\(void \*\)[^,]+),\s*([^)]+)\)', r'drm_atomic_private_obj_init(\1,\2, \3)', s)
     if 'drm_bridge_funcs' in s:
         s = s.replace('.pre_enable', '.atomic_pre_enable').replace('.post_disable', '.atomic_post_disable')

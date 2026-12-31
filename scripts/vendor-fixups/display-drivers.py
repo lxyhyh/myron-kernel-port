@@ -150,9 +150,9 @@ if not os.path.exists(_shim):
         'int qcom_clk_set_flags(struct clk *clk, unsigned long flags);\n')
 
 def sde_misc(s):
-    s = re.sub(r'irq_domain_add_linear\(([^,]+),', r'irq_domain_create_linear(of_node_to_fwnode(\1),', s)
+    s = re.sub(r'irq_domain_add_linear\(([^,]+),', r'irq_domain_create_linear(of_fwnode_handle(\1),', s)
     s = s.replace('\tstruct sde_rm_pp_cfg *pp_cfg;', '\tstruct sde_rm_pp_cfg *pp_cfg = NULL;')
-    if 'of_node_to_fwnode' in s and 'linux/of.h' not in s:
+    if 'of_fwnode_handle' in s and 'linux/of.h' not in s:
         m = re.search(r'^#define pr_fmt[^\n]*\n', s, re.M)
         if m:
             s = s[:m.end()] + '#include <linux/of.h>\n' + s[m.end():]
