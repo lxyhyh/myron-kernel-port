@@ -155,4 +155,13 @@ def sde_misc(s):
     return s
 for _rel in ['msm/sde/sde_core_irq.c', 'msm/sde/sde_rm.c']:
     rw(_rel, sde_misc)
+def sde_vblank(s):
+    s = re.sub(r'drm_crtc_wait_one_vblank\(([^,()]+),[^)]*\)', r'drm_crtc_wait_one_vblank(\1)', s)
+    return s
+rw('msm/sde/sde_encoder.c', sde_vblank)
+
+def sde_rm2(s):
+    return s.replace('const struct sde_pingpong_cfg *pp_cfg;', 'const struct sde_pingpong_cfg *pp_cfg = NULL;')
+rw('msm/sde/sde_rm.c', sde_rm2)
+
 print('display fixups:', changed if changed else 'none')
