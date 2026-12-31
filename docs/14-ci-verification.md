@@ -58,3 +58,19 @@
 
 - 构建层面：4K/16K 都能产出 Image，页大小正确，配置转换可用；
 - 配置层面：**还不能当作设备内核的等价配置**，CI 片段为了速度和可构建性砍了 Rust/BTF/sched_ext/模块签名保护，后续要做一份「高保真配置」构建（只保留必需的变通）。
+
+## 冒烟结果（2026-12-31 18:34，run 52948853366）
+
+用 `gh run download` 复用 run `52932812753` 的构建产物（未重新编译内核）：
+
+| 页面大小 | 结果 | 证据 |
+| --- | --- | --- |
+| 4K | ✅ PASS | `Freeing unused kernel memory` → `Run /init as init process` → `BOOT_TEST_OK`，无 panic/BUG/Oops |
+| 16K | ✅ PASS | `Run /init as init process` → `BOOT_TEST_OK`；`initcall late_trace_init`/`security_initcall_late_sync` 等全部返回 0 |
+
+注意：16K 第一次跑（run 52947195545）在 2.24s 后卡住无输出，加 `initcall_debug ignore_loglevel` 后通过。
+初步判断与 init 阶段的时序/串口输出有关（不是 panic），需要再跑一次无调试参数确认稳定性。
+
+## 已知告警（不阻塞）
+
+`icc_debugfs_client_init` 调 `debugfs_create_str` 触发 2 条 WARNING（fs/debugfs/file.c:1079），ACK 7.3 自身行为，不影响启动。
