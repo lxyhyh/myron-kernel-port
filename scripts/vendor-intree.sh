@@ -31,7 +31,9 @@ for m in "${MODULES[@]}"; do
     find "$dst" -name Kbuild -o -name Makefile | while read -r f; do
       sed -i -E '/^[[:space:]]*obj-y[[:space:]]*:?\+?=[[:space:]]*\.\/?[[:space:]]*$/d; s/^([[:space:]]*)obj-y([[:space:]]*:?\+?=)/\1obj-m\2/' "$f"
     done
-    log "已转换为模块构建: $m"
+    grep -rhoE 'obj-\$\((CONFIG_[A-Z0-9_]+)\)' "$dst" --include=Kbuild --include=Makefile 2>/dev/null \
+      | sed -E 's/.*\((CONFIG_[A-Z0-9_]+)\).*/\1=m/' | sort -u > "$ACK/vendor/qcom/$m.configs"
+    log "已转换为模块构建: $m（配置开关 $(wc -l < \"$ACK/vendor/qcom/$m.configs\") 个）"
   fi
   log "已入树: vendor/qcom/$m"
 done
@@ -39,7 +41,9 @@ done
 # 生成 vendor/qcom/Kbuild，把各模块目录纳入构建
 {
   echo '# 自动生成：厂商子系统入树入口'
-  for m in "${MODULES[@]}"; do echo "obj-y += $m/"; done
+  for m in "${MODULES[@]}"; do
+    if [ "${VENDOR_AS_MODULES:-0}" = "1" ]; then echo "obj-m += $m/"; else echo "obj-y += $m/"; fi
+  done
 } > "$ACK/vendor/qcom/Kbuild"
 
 # 顶层 Makefile 加 core-y += vendor/（必须插在 vmlinux-deps 计算之前）
