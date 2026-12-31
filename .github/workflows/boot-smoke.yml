@@ -32,7 +32,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.ccache
-          key: ccache-smoke-4k-${{ hashFiles('configs/**', 'patches/**') }}
+          key: ccache-kb4k-v1
           restore-keys: |
             ccache-smoke-4k-
             ccache-
@@ -43,7 +43,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             build-essential bc bison flex libssl-dev libelf-dev \
             python3 xz-utils curl ca-certificates cpio kmod zstd \
-            libdw-dev pkg-config ccache gcc-aarch64-linux-gnu
+            libdw-dev pkg-config ccache gcc-aarch64-linux-gnu libc6-dev-arm64-cross
           if curl -fsSL https://apt.llvm.org/llvm.sh -o /tmp/llvm.sh; then sudo bash /tmp/llvm.sh 21 || true; fi
           if [ -d /usr/lib/llvm-21/bin ]; then echo '/usr/lib/llvm-21/bin' >> "$GITHUB_PATH"; fi
           clang --version | head -1
@@ -139,7 +139,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.ccache
-          key: ccache-smoke-16k-${{ hashFiles('configs/**', 'patches/**') }}
+          key: ccache-kb16k-v1
           restore-keys: |
             ccache-smoke-16k-
             ccache-
@@ -150,7 +150,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             build-essential bc bison flex libssl-dev libelf-dev \
             python3 xz-utils curl ca-certificates cpio kmod zstd \
-            libdw-dev pkg-config ccache gcc-aarch64-linux-gnu
+            libdw-dev pkg-config ccache gcc-aarch64-linux-gnu libc6-dev-arm64-cross
           if curl -fsSL https://apt.llvm.org/llvm.sh -o /tmp/llvm.sh; then sudo bash /tmp/llvm.sh 21 || true; fi
           if [ -d /usr/lib/llvm-21/bin ]; then echo '/usr/lib/llvm-21/bin' >> "$GITHUB_PATH"; fi
           clang --version | head -1

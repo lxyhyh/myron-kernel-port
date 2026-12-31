@@ -32,7 +32,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.ccache
-          key: ccache-kb4k-${{ hashFiles('configs/**', 'patches/**') }}
+          key: ccache-kb4k-v1
           restore-keys: |
             ccache-kb4k-
             ccache-
@@ -138,7 +138,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.ccache
-          key: ccache-kb16k-${{ hashFiles('configs/**', 'patches/**') }}
+          key: ccache-kb16k-v1
           restore-keys: |
             ccache-kb16k-
             ccache-
