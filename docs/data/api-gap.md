@@ -47,3 +47,9 @@
 ## synx-kernel 结论
 
 源码编译通过（所有 `CC [M]`、`LD [M] synx-driver.o` 成功）；modpost 因外部模块缺内核符号表未产出 `.ko`，需入树构建，已在预检报告记录。
+## 进度快照（2026-12-31 20:40）
+
+- synx-kernel：源码编译通过；
+- touch-drivers：源码编译通过（预修补后一次通过）；
+- display-drivers：核心 24 个文件（msm core + mi_disp）编译通过；
+- display 的 sde/dsi/dp 需要显式打开 `CONFIG_DRM_MSM_SDE/DSI/DP` 才参与编译，正在验证。
