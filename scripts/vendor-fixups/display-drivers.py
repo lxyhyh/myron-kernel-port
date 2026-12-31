@@ -124,4 +124,28 @@ def sde_fence(s):
     return s
 rw('msm/sde/sde_fence.c', sde_fence)
 
+
+def hfi_error_inc(s):
+    if 'HFI_ERROR' not in s or 'hfi_pack_unpack_common.h' in s:
+        return s
+    return '#include "hfi_pack_unpack_common.h"\n' + s
+for _rel in ['msm/sde/hfi/hfi_connector.h', 'msm/sde/hfi/hfi_crtc.h', 'msm/sde/hfi/hfi_plane.h']:
+    rw(_rel, hfi_error_inc)
+
+# qcom_clk_set_flags：ACK 的 clk/qcom.h 没有这个扩展，写一个本地 shim
+def qcom_clk_shim(s):
+    return s.replace('#include <linux/clk/qcom.h>', '#include "vendor_qcom_clk.h"')
+for _rel in ['msm/sde_power_handle.c']:
+    rw(_rel, qcom_clk_shim)
+_shim = os.path.join(root, 'msm/vendor_qcom_clk.h')
+if not os.path.exists(_shim):
+    open(_shim, 'w', encoding='utf-8').write(
+        '/* 7.3 移植 shim：ACK 的 clk/qcom.h 不含 Qualcomm 的 set_flags 扩展 */\n'
+        '#include <linux/clk.h>\n'
+        '#include <linux/device.h>\n'
+        '#ifndef CLKFLAG_RETAIN_MEM\n'
+        '#define CLKFLAG_RETAIN_MEM 0x1\n'
+        '#define CLKFLAG_NORETAIN_MEM 0x0\n'
+        '#endif\n'
+        'int qcom_clk_set_flags(struct clk *clk, unsigned long flags);\n')
 print('display fixups:', changed if changed else 'none')

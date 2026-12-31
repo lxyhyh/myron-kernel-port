@@ -67,6 +67,12 @@ log "用 ACK 编 $MOD（日志 $LOG）"
     KCFLAGS="-Wno-missing-prototypes -Wno-array-bounds $DEFS -ferror-limit=100" KBUILD_MODPOST_WARN=1 \
     KBUILD_OPTIONS="$CFGS" modules ) 2>&1 | tee "$LOG" | tail -80 || true
 
+cc_count=$(grep -c 'CC \[M\]' "$LOG" 2>/dev/null || true)
+if [ "${cc_count:-0}" = "0" ]; then
+  log "结果: 编译失败（没有任何文件被编译，检查 obj-y→obj-m / 配置）"
+  exit 1
+fi
+
 # 编译器错误才算失败；modpost 的符号警告在外部模块构建里很常见（缺内核符号表），不影响源码级结论
 if grep -qE 'error:' "$LOG"; then
   log "结果: 编译失败，见日志 $LOG"
