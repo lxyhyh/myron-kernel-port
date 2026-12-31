@@ -81,11 +81,11 @@ jobs:
       - name: Apply patch series
         run: bash scripts/apply-series.sh --apply --tree trees/ack-7.3
 
-      - name: Configure (4k)
-        run: bash scripts/build-config.sh 4k --ci --resolve --tree trees/ack-7.3
-
       - name: Integrate vendor trees
         run: VENDOR_AS_MODULES=${{ inputs.as_modules }} bash scripts/vendor-intree.sh ${{ inputs.modules }}
+
+      - name: Configure (4k)
+        run: bash scripts/build-config.sh 4k --ci --resolve --tree trees/ack-7.3
 
       - name: Build Image + modules (in-tree)
         run: |
@@ -93,10 +93,7 @@ jobs:
           export CCACHE_DIR="$HOME/.ccache"
           ccache --max-size=4G
           cd trees/ack-7.3
-          EXTRA=""
-          for f in vendor/qcom/*.configs; do [ -f "$f" ] && EXTRA="$EXTRA $(cat "$f")"; done
-          echo "vendor configs: $EXTRA" | head -3
-          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" $EXTRA Image modules 2>&1 | tee ../../intree-build.log || { echo '构建失败'; tail -80 ../../intree-build.log; exit 1; }
+          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" Image modules 2>&1 | tee ../../intree-build.log || { echo '构建失败'; tail -80 ../../intree-build.log; exit 1; }
           echo '== 产出的厂商模块:'
           find vendor/qcom -name '*.ko' | head -60
           echo "ko 总数: $(find vendor/qcom -name '*.ko' | wc -l)"

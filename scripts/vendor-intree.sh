@@ -61,4 +61,23 @@ if ! grep -q '^obj-y[[:space:]]*+= vendor/' "$ACK/Kbuild"; then
   grep -n 'vendor/' "$ACK/Kbuild"
 fi
 
+# 生成合成 Kconfig：把厂商 Kbuild 用到的 CONFIG_* 定义成 tristate 默认 m
+if ls "$ACK"/vendor/qcom/*.configs >/dev/null 2>&1; then
+  {
+    echo 'menu "Vendor drivers (auto)"'
+    cat "$ACK"/vendor/qcom/*.configs | sed 's/=m$//' | sort -u | while read -r sym; do
+      [ -z "$sym" ] && continue
+      grep -rqE "^config $sym$" "$ACK/drivers/Kconfig" "$ACK/sound/Kconfig" "$ACK/net/Kconfig" 2>/dev/null && continue
+      echo "config $sym"
+      echo "	tristate \"Vendor $sym\""
+      echo "	default m"
+      echo
+    done
+    echo 'endmenu'
+  } > "$ACK/vendor/qcom/Kconfig.auto"
+  if ! grep -q 'source "vendor/qcom/Kconfig.auto"' "$ACK/drivers/Kconfig"; then
+    printf '\nsource "vendor/qcom/Kconfig.auto"\n' >> "$ACK/drivers/Kconfig"
+  fi
+  log "已生成 vendor Kconfig.auto"
+fi
 log "入树完成: ${MODULES[*]}"
