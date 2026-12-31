@@ -12,7 +12,11 @@ RE_SIGL = re.compile(r'rc = dma_fence_signal_locked\(([^;]+)\);')
 RE_SIG = re.compile(r'rc = dma_fence_signal\(([^;]+)\);')
 RE_ARRAY = re.compile(r'dma_fence_array_create\(([^;()]*(?:\([^()]*\)[^;()]*)*),\s*(?:false|true)\s*\)')
 
+RE_GPIO = re.compile(r'devm_gpio_request\(([^,]+),([^,]+),([^)]+)\)')
+
 def fix(s):
+    s = s.replace('strncpy(', 'strscpy(')
+    s = RE_GPIO.sub(lambda m: 'devm_gpio_request_one(%s,%s, GPIOF_IN,%s)' % (m.group(1), m.group(2), m.group(3)), s)
     s = RE_KLOCK.sub('kfree(dma_fence_spinlock(fence));', s)
     s = RE_FLOCK.sub(r'dma_fence_spinlock(\1->fence)', s)
     s = RE_BARE.sub('dma_fence_spinlock(fence)', s)

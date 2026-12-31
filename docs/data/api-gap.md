@@ -30,3 +30,20 @@
 - 这些缺口**不需要靠 CI 一次次试**：符号级差异已经量化，可按子系统批量修；
 - CI 只用来确认批量修完的结果，不再承担“发现问题”的职责；
 - synx 已经编译+链接通过，卡在 modpost 缺内核 `Module.symvers`，已改为复用 `kernel-build` 产物的符号表。
+## 预扫描：厂商模块里的已移除/变化 API 计数
+
+| 模块 | 命中 |
+| --- | --- |
+| audio-kernel | ASoC 宏化 32、debugfs 67（debugfs 为宏，源码兼容） |
+| display-drivers | dma-fence array 1、debugfs 96 |
+| camera-kernel | strncpy 11、debugfs 66 |
+| graphics-kernel | iommu 9（已是新签名）、dma-fence array 1 |
+| wlan | NAPI 1、debugfs 50 |
+| touch-drivers | strncpy 26、devm_gpio_request 2、debugfs 22 |
+| synx-kernel | dma-fence lock 9、array 4、旧名 4 |
+
+已加入 `scripts/vendor-fixups/common.py` 的批量修补：`strncpy→strscpy`、`devm_gpio_request→devm_gpio_request_one(..., GPIOF_IN, ...)`、dma-fence 家族。
+
+## synx-kernel 结论
+
+源码编译通过（所有 `CC [M]`、`LD [M] synx-driver.o` 成功）；modpost 因外部模块缺内核符号表未产出 `.ko`，需入树构建，已在预检报告记录。
