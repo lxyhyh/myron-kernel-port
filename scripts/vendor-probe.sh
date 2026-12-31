@@ -32,6 +32,16 @@ if [ -f "$ROOT/scripts/vendor-fixups/$MOD.py" ]; then
   python3 "$ROOT/scripts/vendor-fixups/$MOD.py" "$DST"
 fi
 
+# 汇入厂商头文件（display 等依赖 soc/qcom 与 mm-drivers 的公共头）
+for d in "$ROOT/trees/kernel-sm8850/include" "$ROOT/trees/sm8850-socrepo/include"; do
+  [ -d "$d" ] && cp -rn "$d/." "$ACK/include/" 2>/dev/null || true
+done
+if [ -d "$ROOT/trees/sm8850-modules/qcom/opensource" ]; then
+  for d in $(find "$ROOT/trees/sm8850-modules/qcom/opensource" -maxdepth 4 -type d -name include 2>/dev/null); do
+    cp -rn "$d/." "$ACK/include/" 2>/dev/null || true
+  done
+fi
+log "厂商头文件已汇入 $ACK/include"
 # 厂商 Kbuild 普遍依赖 <子系统>_ROOT 变量指向源码根（如 SYNX_ROOT/DISPLAY_ROOT/TOUCH_ROOT）
 PREFIX=$(echo "$MOD" | cut -d- -f1 | tr "[:lower:]" "[:upper:]" | tr "-" "_")
 ROOTVAR="${PREFIX}_ROOT=$DST"
