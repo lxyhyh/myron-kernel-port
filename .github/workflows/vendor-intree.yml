@@ -84,6 +84,12 @@ jobs:
       - name: Integrate vendor trees
         run: VENDOR_AS_MODULES=${{ inputs.as_modules }} bash scripts/vendor-intree.sh ${{ inputs.modules }}
 
+      - name: Show vendor Kbuild
+        run: |
+          echo "== vendor/Kbuild"; cat trees/ack-7.3/vendor/Kbuild
+          echo "== vendor/qcom/Kbuild"; cat trees/ack-7.3/vendor/qcom/Kbuild
+          echo "== audio Kbuild"; head -5 trees/ack-7.3/vendor/qcom/audio-kernel/Kbuild
+
       - name: Configure (4k)
         run: bash scripts/build-config.sh 4k --ci --resolve --tree trees/ack-7.3
 
