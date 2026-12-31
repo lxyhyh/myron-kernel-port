@@ -22,6 +22,11 @@ mkdir -p "$(dirname "$DST")"
 cp -a "$SRC" "$DST"
 log "源码已拷到 $DST"
 
+if [ -f "$ROOT/scripts/vendor-fixups/common.py" ]; then
+  log "应用通用 7.3 修补"
+  python3 "$ROOT/scripts/vendor-fixups/common.py" "$DST"
+fi
+
 if [ -f "$ROOT/scripts/vendor-fixups/$MOD.py" ]; then
   log "应用 7.3 兼容修补: $MOD"
   python3 "$ROOT/scripts/vendor-fixups/$MOD.py" "$DST"
