@@ -19,7 +19,7 @@ RE_COOL = re.compile(r'(?<!devm_)thermal_of_cooling_device_register\(([^,]+),')
 
 def fix(s):
     s = s.replace('#include <linux/pfn_t.h>\n', '')
-    s = re.sub(r'__pfn_to_pfn_t\(([^,]+),\s*[A-Za-z_]+', lambda m: m.group(1), s)
+    s = re.sub(r'__pfn_to_pfn_t\(([^,]+),\s*[A-Za-z_]+\)', lambda m: m.group(1), s)
     s = s.replace('struct drm_atomic_state', 'struct drm_atomic_commit')
     s = s.replace('drm_atomic_state_alloc', 'drm_atomic_commit_alloc')
     s = s.replace('drm_atomic_state_put', 'drm_atomic_commit_put')
@@ -33,6 +33,8 @@ def fix(s):
     s = RE_FMTINFO.sub(lambda m: 'drm_get_format_info(%s, mode_cmd->pixel_format, mode_cmd->modifier[0])' % m.group(1), s)
     s = RE_FBFILL.sub(lambda m: 'drm_helper_mode_fill_fb_struct(%s, %s, info, mode_cmd)' % (m.group(1), m.group(2)), s)
     s = RE_FBRE.sub(lambda m: 'drm_fb_helper_restore_fbdev_mode_unlocked(%s, false)' % m.group(1), s)
+    s = re.sub(r'WARN_ON\(!mutex_is_locked\(&[^;]*struct_mutex\)\);', '(void)0;', s)
+    s = re.sub(r'mutex_lock\(&[^;]*struct_mutex\);', '(void)0;', s)
     s = s.replace('mutex_lock(&dev->struct_mutex);', '/* 7.3: struct_mutex removed */')
     s = s.replace('mutex_unlock(&dev->struct_mutex);', '/* 7.3: struct_mutex removed */')
     s = re.sub(r'= mutex_lock_interruptible\(&dev->struct_mutex\);', '= 0;', s)
