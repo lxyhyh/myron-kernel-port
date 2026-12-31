@@ -126,9 +126,9 @@ rw('msm/sde/sde_fence.c', sde_fence)
 
 
 def hfi_error_inc(s):
-    if 'HFI_ERROR' not in s or 'hfi_pack_unpack_common.h' in s:
+    if 'HFI_ERROR' not in s or 'define HFI_ERROR' in s:
         return s
-    return '#include "hfi_pack_unpack_common.h"\n' + s
+    return '#ifndef HFI_ERROR\n#define HFI_ERROR 1\n#endif\n' + s
 for _rel in ['msm/sde/hfi/hfi_connector.h', 'msm/sde/hfi/hfi_crtc.h', 'msm/sde/hfi/hfi_plane.h']:
     rw(_rel, hfi_error_inc)
 
