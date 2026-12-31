@@ -54,4 +54,35 @@ def vfs_ns(s):
     return re.sub(r'\nMODULE_IMPORT_NS\(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver\);', '', s)
 rw('msm/mi_disp/mi_dsi_panel.c', vfs_ns)
 
+
+def dsi_drm(s):
+    s = s.replace('.pre_enable   = dsi_bridge_pre_enable', '.atomic_pre_enable   = dsi_bridge_pre_enable')
+    s = s.replace('.enable       = dsi_bridge_enable', '.atomic_enable       = dsi_bridge_enable')
+    s = s.replace('.disable      = dsi_bridge_disable', '.atomic_disable      = dsi_bridge_disable')
+    s = s.replace('.post_disable = dsi_bridge_post_disable', '.atomic_post_disable = dsi_bridge_post_disable')
+    s = re.sub(r'static int dsi_bridge_attach\(struct drm_bridge \*bridge,\s*enum drm_bridge_attach_flags flags\)',
+               'static int dsi_bridge_attach(struct drm_bridge *bridge, struct drm_encoder *encoder, enum drm_bridge_attach_flags flags)', s)
+    s = re.sub(r'static void (dsi_bridge_(?:pre_)?enable|dsi_bridge_disable|dsi_bridge_post_disable)\(struct drm_bridge \*bridge\)',
+               r'static void \1(struct drm_bridge *bridge, struct drm_atomic_state *state)', s)
+    return s
+rw('msm/dsi/dsi_drm.c', dsi_drm)
+
+def dsi_panel(s):
+    if 'static void drm_panel_init(struct drm_panel *panel' in s:
+        return s
+    shim = ('\nstatic void drm_panel_init(struct drm_panel *panel, struct device *dev,\n'
+            '\t\t\t   const struct drm_panel_funcs *funcs, int connector_type)\n'
+            '{\n'
+            '\tINIT_LIST_HEAD(&panel->list);\n'
+            '\tINIT_LIST_HEAD(&panel->followers);\n'
+            '\tmutex_init(&panel->follower_lock);\n'
+            '\tpanel->dev = dev;\n'
+            '\tpanel->funcs = funcs;\n'
+            '\tpanel->connector_type = connector_type;\n'
+            '}\n')
+    ms = list(re.finditer(r'^#include [<"][^>"]+[>"]', s, re.M))
+    if ms:
+        s = s[:ms[-1].end()] + shim + s[ms[-1].end():]
+    return s
+rw('msm/dsi/dsi_panel.c', dsi_panel)
 print('display fixups:', changed if changed else 'none')
