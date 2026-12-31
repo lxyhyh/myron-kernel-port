@@ -35,4 +35,23 @@ def kgsl_vbo(s):
     s = s.replace('dma_fence_spinlock(fence)', 'dma_fence_spinlock(&fence->base)')
     return s
 rw('kgsl_vbo.c', kgsl_vbo)
+
+def kgsl_misc(s):
+    if 'CONFIG_QCOM_ADRENO_DEFAULT_GOVERNOR' in s and '#ifndef CONFIG_QCOM_ADRENO_DEFAULT_GOVERNOR' not in s:
+        s = '#ifndef CONFIG_QCOM_ADRENO_DEFAULT_GOVERNOR\n#define CONFIG_QCOM_ADRENO_DEFAULT_GOVERNOR "msm-adreno-tz"\n#endif\n' + s
+    return s
+rw('kgsl_pwrscale.c', kgsl_misc)
+
+def sharedmem(s):
+    s = s.replace('nth_page(p, i)', '(p + i)')
+    s = s.replace('__dma_fence_is_later(fence->seqno, f->timeline->value,\n\t\tfence->ops)', '__dma_fence_is_later(fence, fence->seqno, f->timeline->value)')
+    s = s.replace('dma_fence_context_alloc(1), 0, any)', 'dma_fence_context_alloc(1), 0)')
+    return s
+rw('kgsl_sharedmem.c', sharedmem)
+rw('kgsl_timeline.c', sharedmem)
+
+def snapshot(s):
+    s = s.replace(', struct bin_attribute *attr,', ', const struct bin_attribute *attr,')
+    return s
+rw('kgsl_snapshot.c', snapshot)
 print('graphics fixups done')
