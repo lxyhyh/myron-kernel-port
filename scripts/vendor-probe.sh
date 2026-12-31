@@ -33,7 +33,7 @@ if [ -f "$ROOT/scripts/vendor-fixups/$MOD.py" ]; then
 fi
 
 # 汇入厂商头文件（display 等依赖 soc/qcom 与 mm-drivers 的公共头）
-for d in "$ROOT/trees/kernel-sm8850/include" "$ROOT/trees/sm8850-socrepo/include"; do
+for d in "$ROOT/trees/sm8850-socrepo/include" "$ROOT/trees/kernel-sm8850/include"; do
   [ -d "$d" ] && cp -rn "$d/." "$ACK/include/" 2>/dev/null || true
 done
 if [ -d "$ROOT/trees/sm8850-modules/qcom/opensource" ]; then
