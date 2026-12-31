@@ -15,7 +15,7 @@ on:
         default: CONFIG_SYNX=m
 
 concurrency:
-  group: vendor-probe-${{ github.ref }}
+  group: vendor-probe-${{ github.ref }}-${{ inputs.module }}
   cancel-in-progress: true
 
 permissions:
