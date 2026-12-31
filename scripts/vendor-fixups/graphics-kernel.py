@@ -57,4 +57,17 @@ def snapshot(s):
     s = s.replace(', struct bin_attribute *attr', ', const struct bin_attribute *attr')
     return s
 rw('kgsl_snapshot.c', snapshot)
+
+def kgsl_core(s):
+    s = s.replace('mm_get_unmapped_area(mm, file,', 'mm_get_unmapped_area(mm,')
+    s = s.replace('nth_page(page, j)', '(page + j)')
+    s = s.replace('device->dev->dma_coherent = true;', '/* 7.3: struct device.dma_coherent removed */')
+    return s
+rw('kgsl.c', kgsl_core)
+
+def kgsl_bus(s):
+    if 'QCOM_ICC_TAG_PERF_MODE' in s and '#define QCOM_ICC_TAG_PERF_MODE' not in s:
+        s = '#ifndef QCOM_ICC_TAG_PERF_MODE\n#define QCOM_ICC_TAG_PERF_MODE (1 << 8)\n#endif\n' + s
+    return s
+rw('kgsl_bus.c', kgsl_bus)
 print('graphics fixups done')
