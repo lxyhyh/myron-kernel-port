@@ -25,6 +25,8 @@ for m in "${MODULES[@]}"; do
   if [ -f "$ROOT/scripts/vendor-fixups/$m.py" ]; then
     python3 "$ROOT/scripts/vendor-fixups/$m.py" "$dst" >/dev/null || true
   fi
+  # 厂商 Kbuild 里的 obj-y += ./ 会让 7.3 的 kbuild 无限递归，删掉
+  find "$dst" -name Kbuild -exec sed -i '/^[[:space:]]*obj-y[[:space:]]*+=[[:space:]]*\.\/[[:space:]]*$/d' {} + 2>/dev/null || true
   log "已入树: vendor/qcom/$m"
 done
 
