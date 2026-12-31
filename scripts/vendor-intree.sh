@@ -12,6 +12,7 @@ MODULES=("$@")
 [ ${#MODULES[@]} -gt 0 ] || die "至少给一个模块名，如 audio-kernel"
 
 mkdir -p "$ACK/vendor/qcom"
+printf 'obj-y += qcom/\n' > "$ACK/vendor/Kbuild"
 for m in "${MODULES[@]}"; do
   src="$SRCROOT/$m"
   dst="$ACK/vendor/qcom/$m"
