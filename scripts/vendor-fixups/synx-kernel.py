@@ -16,6 +16,7 @@ RE_FLOCK = re.compile(r'([A-Za-z_][A-Za-z0-9_\[\]\.>-]*)->fence->lock')
 RE_BARE = re.compile(r'(?<![A-Za-z0-9_>])fence->lock')
 RE_SIGL = re.compile(r'rc = dma_fence_signal_locked\(([^;]+)\);')
 RE_SIG = re.compile(r'rc = dma_fence_signal\(([^;]+)\);')
+RE_CAST = re.compile(r'\(\(struct dma_fence \*\)([^)]+)\)->lock')
 RE_ARRAY = re.compile(r'dma_fence_array_create\(([^;()]*(?:\([^()]*\)[^;()]*)*),\s*(?:false|true)\s*\)')
 
 STATIC_FUNCS = [
@@ -31,6 +32,7 @@ def fence_fix(s):
     s = s.replace('dma_fence_enable_sw_signaling', 'dma_fence_enable_signaling')
     s = RE_SIGL.sub(lambda m: 'dma_fence_signal_locked(%s); rc = 0;' % m.group(1), s)
     s = RE_SIG.sub(lambda m: 'dma_fence_signal(%s); rc = 0;' % m.group(1), s)
+    s = RE_CAST.sub(lambda m: 'dma_fence_spinlock((struct dma_fence *)%s)' % m.group(1).strip(), s)
     s = RE_ARRAY.sub(lambda m: 'dma_fence_array_create(%s)' % m.group(1).rstrip().rstrip(','), s)
     s = re.sub(r'struct synx_entry_64 \*entry, \*curr;', 'struct synx_entry_64 *entry = NULL, *curr;', s)
     return s
