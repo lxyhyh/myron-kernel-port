@@ -18,6 +18,7 @@ RE_FBRE = re.compile(r'drm_fb_helper_restore_fbdev_mode_unlocked\(([^,()]+)\)')
 RE_COOL = re.compile(r'(?<!devm_)thermal_of_cooling_device_register\(([^,]+),')
 
 def fix(s):
+    s = re.sub(r'\n\s*\.use_64bit_seqno\s*=\s*\w+,', '', s)
     s = re.sub(r'if \([^)]*->ops->fence_value_str\)\s*\{.*?\}', '', s, flags=re.S)
     s = re.sub(r'if \([^)]*->ops->timeline_value_str\)\s*\{.*?\}', '', s, flags=re.S)
     s = s.replace('of_node_to_fwnode(', 'of_fwnode_handle(')
