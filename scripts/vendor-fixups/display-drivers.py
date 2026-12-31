@@ -158,8 +158,8 @@ def sde_misc(s):
 for _rel in ['msm/sde/sde_core_irq.c', 'msm/sde/sde_rm.c']:
     rw(_rel, sde_misc)
 def sde_vblank(s):
-    s = s.replace('drm_crtc_wait_one_vblank(drm_enc->dev)', 'drm_crtc_wait_one_vblank(crtc)')
     s = re.sub(r'drm_crtc_wait_one_vblank\(([^,()]+),[^)]*\)', r'drm_crtc_wait_one_vblank(\1)', s)
+    s = s.replace('drm_crtc_wait_one_vblank(drm_enc->dev)', 'drm_crtc_wait_one_vblank(crtc)')
     return s
 rw('msm/sde/sde_encoder.c', sde_vblank)
 
