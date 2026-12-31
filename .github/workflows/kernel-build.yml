@@ -53,6 +53,18 @@ jobs:
           clang --version | head -1
           ccache --version | head -1
 
+      - name: Build newer pahole (BTF for 7.3)
+        run: |
+          # Ubuntu 24.04 自带 dwarves 1.25 太旧，生成 BTF 会卡在 per-CPU 4096 上限；
+          # 从源码装新版本，而不是关 CONFIG_DEBUG_INFO_BTF。
+          sudo apt-get install -y --no-install-recommends \
+            cmake libdw-dev libelf-dev zlib1g-dev libbz2-dev liblzma-dev libnuma-dev pkg-config
+          git clone --depth 1 https://github.com/acmel/dwarves.git /tmp/dwarves
+          cmake -S /tmp/dwarves -B /tmp/dwarves/build -DCMAKE_BUILD_TYPE=Release >/dev/null
+          cmake --build /tmp/dwarves/build -j"$(nproc)" >/dev/null
+          sudo cmake --install /tmp/dwarves/build >/dev/null
+          pahole --version
+
       - name: Install Rust toolchain (CONFIG_RUST=y)
         run: |
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal
