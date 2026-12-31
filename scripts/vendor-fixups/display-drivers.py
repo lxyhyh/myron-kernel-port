@@ -80,9 +80,13 @@ def dsi_panel(s):
             '\tpanel->funcs = funcs;\n'
             '\tpanel->connector_type = connector_type;\n'
             '}\n')
-    ms = list(re.finditer(r'^#include [<"][^>"]+[>"]', s, re.M))
-    if ms:
-        s = s[:ms[0].end()] + shim + s[ms[0].end():]
+    anchor = None
+    for pat in ['#include <drm/drm_panel.h>', '#include "dsi_panel.h"', '#include "dsi_drm.h"', '#include <linux/delay.h>']:
+        if pat in s:
+            anchor = pat
+            break
+    if anchor:
+        s = s.replace(anchor, anchor + shim, 1)
     return s
 rw('msm/dsi/dsi_panel.c', dsi_panel)
 print('display fixups:', changed if changed else 'none')
