@@ -53,8 +53,24 @@ jobs:
           clang --version | head -1
           ccache --version | head -1
 
+      - name: Install Rust toolchain (CONFIG_RUST=y)
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          "$HOME/.cargo/bin/rustc" --version
+          if ! command -v bindgen >/dev/null 2>&1; then
+            "$HOME/.cargo/bin/cargo" install --locked bindgen-cli --version 0.69.5 || "$HOME/.cargo/bin/cargo" install --locked bindgen-cli
+          fi
+          bindgen --version || true
+
       - name: Fetch ACK 7.3 base
         run: bash scripts/fetch-ack.sh
+
+      - name: Prepare GKI build stubs
+        run: |
+          # 小米/kleaf 生成的文件，普通 make 构建没有；用空文件代替，不改配置
+          touch trees/ack-7.3/abi_symbollist.raw
+          touch trees/ack-7.3/protected_module_names_list
 
       - name: Apply patch series
         run: bash scripts/apply-series.sh --apply --tree trees/ack-7.3
