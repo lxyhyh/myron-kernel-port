@@ -158,7 +158,7 @@ def sde_misc(s):
 for _rel in ['msm/sde/sde_core_irq.c', 'msm/sde/sde_rm.c']:
     rw(_rel, sde_misc)
 def sde_vblank(s):
-    s = s.replace('drm_crtc_wait_one_vblank(drm_enc->dev)', 'drm_crtc_wait_one_vblank(drm_enc->dev->primary)')
+    s = s.replace('drm_crtc_wait_one_vblank(drm_enc->dev)', 'drm_crtc_wait_one_vblank(crtc)')
     s = re.sub(r'drm_crtc_wait_one_vblank\(([^,()]+),[^)]*\)', r'drm_crtc_wait_one_vblank(\1)', s)
     return s
 rw('msm/sde/sde_encoder.c', sde_vblank)
@@ -169,7 +169,7 @@ rw('msm/sde/sde_rm.c', sde_rm2)
 
 
 def dp_mst(s):
-    s = s.replace('drm_crtc_wait_one_vblank(drm_enc->dev)', 'drm_crtc_wait_one_vblank(drm_enc->dev->primary)')
+    s = s.replace('drm_crtc_wait_one_vblank(drm_enc->dev)', 'drm_crtc_wait_one_vblank(crtc)')
     s = s.replace('.pre_enable   = ', '.atomic_pre_enable   = ')
     s = s.replace('.post_disable = ', '.atomic_post_disable = ')
     s = re.sub(r'\n\s*\.disable\s*=\s*(\w+),', r'\n\t.atomic_disable = \1,', s)
