@@ -12,14 +12,14 @@ def rw(rel, fn):
         open(p, 'w', encoding='utf-8').write(n); changed.append(rel)
 
 def hfi(s):
-    # hfi_packet.h 提供 HFI_TX_FLAGS_*；原文件仅在 CONFIG_MDSS_HFI_ADAPTER 下包含，
-    # 这里把它移到 guard 外，保证枚举始终可见。
-    guarded = '#if IS_ENABLED(CONFIG_MDSS_HFI_ADAPTER)\n#include "hfi_packet.h"'
-    if guarded in s:
-        s = s.replace(guarded, '#include "hfi_packet.h"\n#if IS_ENABLED(CONFIG_MDSS_HFI_ADAPTER)')
+    # 原文件完全没有包含 hfi_packet.h（HFI_TX_FLAGS_* 定义处）；把它插到
+    # CONFIG_MDSS_HFI_ADAPTER guard 之前，确保枚举始终可见。
+    if '#if IS_ENABLED(CONFIG_MDSS_HFI_ADAPTER)\n#include "hfi_packet.h"' in s:
+        s = s.replace('#if IS_ENABLED(CONFIG_MDSS_HFI_ADAPTER)\n#include "hfi_packet.h"',
+                      '#include "hfi_packet.h"\n#if IS_ENABLED(CONFIG_MDSS_HFI_ADAPTER)')
     elif '#include "hfi_packet.h"' not in s:
-        m = re.search(r'^#include "[^"]+"', s, re.M)
-        if m: s = s[:m.start()] + '#include "hfi_packet.h"\n' + s[m.start():]
+        s = s.replace('#if IS_ENABLED(CONFIG_MDSS_HFI_ADAPTER)',
+                      '#include "hfi_packet.h"\n#if IS_ENABLED(CONFIG_MDSS_HFI_ADAPTER)', 1)
     return s
 rw('msm/hfi/hfi_adapter.h', hfi)
 
