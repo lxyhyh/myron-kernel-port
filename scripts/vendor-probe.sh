@@ -42,6 +42,11 @@ if [ -d "$ROOT/trees/sm8850-modules/qcom/opensource" ]; then
   done
 fi
 log "厂商头文件已汇入 $ACK/include"
+# 外部模块构建只处理 obj-m；厂商树里大量 obj-y（原本入树编译），这里统一改成 obj-m
+find "$DST" -name Kbuild -o -name Makefile | while read -r f; do
+  sed -i 's/^obj-y[[:space:]]*+=/obj-m +=/; s/^obj-y[[:space:]]*:=/obj-m :=/' "$f"
+done
+
 # 厂商 Kbuild 普遍依赖 <子系统>_ROOT 变量指向源码根（如 SYNX_ROOT/DISPLAY_ROOT/TOUCH_ROOT）
 PREFIX=$(echo "$MOD" | cut -d- -f1 | tr "[:lower:]" "[:upper:]" | tr "-" "_")
 ROOTVAR="${PREFIX}_ROOT=$DST"
