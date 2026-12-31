@@ -20,8 +20,8 @@ def kgsl_sync(s):
              '\t\tlen += scnprintf(name + len, max_size - len, ": ");\n'
              '\t\tf->ops->fence_value_str(f, name + len, max_size - len);\n'
              '\t}\n')
-    s = s.replace(block, '')
-    s = s.replace('int len = scnprintf(name, max_size, "%s %s",', 'int __maybe_unused len = scnprintf(name, max_size, "%s %s",')
+    s = re.sub(r'if \([^)]*->ops->fence_value_str\)\s*\{.*?\}', '', s, flags=re.S)
+    s = re.sub(r'\bint len = scnprintf\(', 'int __maybe_unused len = scnprintf(', s)
     return s
 def kgsl_sync_unused(s):
     for fn in ['kgsl_sync_timeline_value_str', 'kgsl_sync_fence_value_str', 'kgsl_syncsource_fence_value_str']:
