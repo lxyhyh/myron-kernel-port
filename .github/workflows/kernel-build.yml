@@ -119,6 +119,7 @@ jobs:
           if-no-files-found: warn
           path: |
             trees/ack-7.3/arch/arm64/boot/Image
+            trees/ack-7.3/Module.symvers
             out/config-4k.resolved.config
             out/initramfs-4k/initramfs.cpio.gz
             build-4k.log
@@ -231,6 +232,7 @@ jobs:
           if-no-files-found: warn
           path: |
             trees/ack-7.3/arch/arm64/boot/Image
+            trees/ack-7.3/Module.symvers
             out/config-16k.resolved.config
             out/initramfs-16k/initramfs.cpio.gz
             build-16k.log

@@ -52,6 +52,21 @@ jobs:
           bash scripts/fetch-platform.sh --vendor
           touch trees/ack-7.3/abi_symbollist.raw trees/ack-7.3/protected_module_names_list
 
+      - name: Download kernel Module.symvers (复用构建产物)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          RID=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow kernel-build.yml --status success --limit 1 --json databaseId -q '.[0].databaseId')
+          echo "kernel-build run: $RID"
+          mkdir -p /tmp/ksym
+          gh run download "$RID" --repo "$GITHUB_REPOSITORY" --name kernel-4k --dir /tmp/ksym || true
+          if [ -f /tmp/ksym/trees/ack-7.3/Module.symvers ]; then
+            cp /tmp/ksym/trees/ack-7.3/Module.symvers trees/ack-7.3/Module.symvers
+            echo "Module.symvers $(wc -l < trees/ack-7.3/Module.symvers) 行"
+          else
+            echo '未找到 Module.symvers，使用空文件（modpost 仅警告）'; : > trees/ack-7.3/Module.symvers
+          fi
+
       - name: Prepare ACK config
         run: |
           bash scripts/build-config.sh 4k --resolve --tree trees/ack-7.3

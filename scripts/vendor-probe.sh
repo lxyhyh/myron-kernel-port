@@ -13,6 +13,8 @@ done
 [ -n "$SRC" ] || die "找不到厂商源码 $MOD，先跑 scripts/fetch-platform.sh --vendor"
 ACK="$ROOT/trees/ack-7.3"
 [ -d "$ACK/.git" ] || die "先跑 scripts/fetch-ack.sh"
+# 内核符号表：没有完整构建时用空文件，modpost 只警告（源码级验证）
+[ -f "$ACK/Module.symvers" ] || : > "$ACK/Module.symvers"
 
 DST="$ACK/vendor/qcom/$MOD"
 rm -rf "$DST"
