@@ -30,6 +30,13 @@ for dir in "$ROOT"/patches/*/; do
     if [ ! -f "$file" ]; then
       log "  缺失: $file"; bad=$((bad + 1)); continue
     fi
+    # 幂等：缓存恢复的树可能已经打过这个补丁
+    if git -C "$TREE" apply --reverse --check "$file" 2>/dev/null; then
+      log "  已应用（跳过）: $name"
+      ok=$((ok + 1))
+      continue
+    fi
+
     if git -C "$TREE" apply --check "$file" 2>/tmp/apply.err; then
       if [ "$MODE" = "--apply" ]; then
         git -C "$TREE" apply "$file" && log "  应用: $name" || { log "  应用失败: $name"; bad=$((bad + 1)); continue; }
