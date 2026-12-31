@@ -1,0 +1,68 @@
+name: vendor-probe
+
+# 手动触发：把某个厂商子系统拷进 ACK 树做 out-of-tree 编译，收集 7.3 API 差异。
+
+on:
+  workflow_dispatch:
+    inputs:
+      module:
+        description: 'qcom/opensource 下的模块名（如 synx-kernel）'
+        required: true
+        default: synx-kernel
+      configs:
+        description: '额外 KBUILD_OPTIONS（空格分隔，如 CONFIG_SYNX=m）'
+        required: false
+        default: CONFIG_SYNX=m
+
+concurrency:
+  group: vendor-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore ACK source cache
+        uses: actions/cache@v4
+        with:
+          path: trees/ack-7.3
+          key: ack-${{ hashFiles('configs/ack-branch') }}
+          restore-keys: |
+            ack-
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential bc bison flex \
+            libssl-dev libelf-dev python3 xz-utils curl ca-certificates dwarves cpio \
+            kmod zstd libdw-dev pkg-config ccache
+          if curl -fsSL https://apt.llvm.org/llvm.sh -o /tmp/llvm.sh; then sudo bash /tmp/llvm.sh 21 || true; fi
+          if [ -d /usr/lib/llvm-21/bin ]; then echo '/usr/lib/llvm-21/bin' >> "$GITHUB_PATH"; fi
+          clang --version | head -1
+
+      - name: Fetch ACK and vendor sources
+        run: |
+          bash scripts/fetch-ack.sh
+          bash scripts/fetch-platform.sh --vendor
+          touch trees/ack-7.3/abi_symbollist.raw trees/ack-7.3/protected_module_names_list
+
+      - name: Prepare ACK config
+        run: |
+          bash scripts/build-config.sh 4k --resolve --tree trees/ack-7.3
+
+      - name: Vendor compile probe
+        run: bash scripts/vendor-probe.sh "${{ inputs.module }}" ${{ inputs.configs }}
+
+      - name: Upload probe log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vendor-probe-log
+          if-no-files-found: warn
+          path: out/vendor-probe-*.log
