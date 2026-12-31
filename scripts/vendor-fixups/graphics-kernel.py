@@ -14,4 +14,12 @@ def adreno(s):
         s = '#ifndef CONFIG_QCOM_KGSL_IDLE_TIMEOUT\n#define CONFIG_QCOM_KGSL_IDLE_TIMEOUT 80\n#endif\n' + s
     return s
 rw('adreno.c', adreno)
+
+def kgsl_sync(s):
+    block = ('\tif (f->ops->fence_value_str) {\n'
+             '\t\tlen += scnprintf(name + len, max_size - len, ": ");\n'
+             '\t\tf->ops->fence_value_str(f, name + len, max_size - len);\n'
+             '\t}\n')
+    return s.replace(block, '')
+rw('kgsl_sync.c', kgsl_sync)
 print('graphics fixups done')

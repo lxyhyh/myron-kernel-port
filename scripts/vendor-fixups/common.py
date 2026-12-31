@@ -67,6 +67,7 @@ def fix(s):
     s = RE_KLOCK.sub('kfree(dma_fence_spinlock(fence));', s)
     s = RE_FLOCK.sub(r'dma_fence_spinlock(\1->fence)', s)
     s = RE_BARE.sub('dma_fence_spinlock(fence)', s)
+    s = s.replace('dma_fence->lock', 'dma_fence_spinlock(dma_fence)')
     s = RE_CAST.sub(lambda m: 'dma_fence_spinlock((struct dma_fence *)%s)' % m.group(1).strip(), s)
     s = s.replace('dma_fence_enable_sw_signaling', 'dma_fence_enable_signaling')
     s = RE_SIGL.sub(lambda m: 'dma_fence_signal_locked(%s); rc = 0;' % m.group(1), s)
