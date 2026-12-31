@@ -63,6 +63,7 @@ jobs:
           cmake -S /tmp/dwarves -B /tmp/dwarves/build -DCMAKE_BUILD_TYPE=Release >/dev/null
           cmake --build /tmp/dwarves/build -j"$(nproc)" >/dev/null
           sudo cmake --install /tmp/dwarves/build >/dev/null
+          sudo ldconfig
           pahole --version
 
       - name: Install Rust toolchain (CONFIG_RUST=y)
