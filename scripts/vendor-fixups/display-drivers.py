@@ -91,21 +91,26 @@ def dsi_panel(s):
 rw('msm/dsi/dsi_panel.c', dsi_panel)
 
 def clk_ops_adapter(s):
-    fns = sorted(set(re.findall(r'\.round_rate\s*=\s*(\w+),', s)))
+    fns = sorted(set(re.findall(r'\.round_rate\s*=\s*(\w+)\s*,', s)))
     if not fns:
         return s
     for fn in fns:
-        s = re.sub(r'\.round_rate(\s*)=\s*%s,' % re.escape(fn), '.determine_rate = %s_det,' % fn, s)
+        s = re.sub(r'\.round_rate(\s*)=\s*%s\s*,' % re.escape(fn), '.determine_rate = %s_det,' % fn, s)
     extra = ''
     for fn in fns:
-        extra += ('\nstatic int %s_det(struct clk_hw *hw, struct clk_rate_request *req)\n'
+        extra += ('static int %s_det(struct clk_hw *hw, struct clk_rate_request *req)\n'
                   '{\n'
                   '\tlong r = %s(hw, req->rate, &req->best_parent_rate);\n\n'
                   '\tif (r < 0)\n\t\treturn (int)r;\n'
                   '\treq->rate = r;\n'
                   '\treturn 0;\n'
                   '}\n') % (fn, fn)
-    return s + extra
+    m = re.search(r'static (?:const )?struct clk_ops', s)
+    if m:
+        s = s[:m.start()] + extra + '\n' + s[m.start():]
+    else:
+        s = s + '\n' + extra
+    return s
 
 import glob as _glob
 for _f in _glob.glob(os.path.join(root, 'msm/dsi/dsi_pll_*.c')):
