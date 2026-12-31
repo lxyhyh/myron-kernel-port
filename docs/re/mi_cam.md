@@ -1,0 +1,45 @@
+# mi_cam.ko 反汇编笔记
+
+## 原始源码路径（来自 .rodata 调试信息）
+
+
+## 依赖
+
+- sched-walt
+
+## 函数（按符号表）
+
+```
+trace_event_raw_event_cam_set_next_freq
+perf_trace_cam_set_next_freq
+trace_event_raw_event_cam_freq_calibration
+perf_trace_cam_freq_calibration
+trace_event_raw_event_camsched_calibrate_cpu_cycles
+perf_trace_camsched_calibrate_cpu_cycles
+trace_event_raw_event_camsched_read_amu_counter
+perf_trace_camsched_read_amu_counter
+cam_set_next_freq
+trace_raw_output_cam_set_next_freq
+trace_raw_output_cam_freq_calibration
+trace_raw_output_camsched_calibrate_cpu_cycles
+trace_raw_output_camsched_read_amu_counter
+micam_ioctl
+micam_open
+micam_release
+cam_cpubg_ceil_freq_show
+cam_cpubg_ceil_freq_store
+cam_cpubg_nr_cpus_show
+cam_cpubg_nr_cpus_store
+cam_memstall_max_pct_show
+cam_memstall_max_pct_store
+cam_memstall_mult_show
+cam_memstall_mult_store
+micam_calibrate_cpu_cycles
+micam_exception_process
+micam_read
+micam_write
+init_module
+cleanup_module
+```
+
+> 状态：静态反汇编笔记，未重写代码、未编译。

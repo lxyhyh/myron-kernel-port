@@ -1,25 +1,42 @@
 # powersave.ko 反汇编笔记
 
-- 大小：29,872 字节；.text 约 1.4K；19 个函数。
-- 调试路径（.rodata 里的源文件名）：../soc-repo/drivers/mihw/powersave/powersave_main.c、soc_policy_control.c。
-  → 公开的同平台 overlay（myron-w-oss / kernel-sm8850 / sm8850-modules）里没有这两个文件，drivers/mihw 是空目录。
+## 原始源码路径（来自 .rodata 调试信息）
 
-## 接口
+- `../soc-repo/drivers/mihw/powersave/powersave_main.c`
+- `../soc-repo/drivers/mihw/powersave/soc_policy_control.c`
 
-- 只有 sysfs，没有 /dev、ioctl、proc。
-- 类名为 powersave，属性：boost、limit_buf（来自 .rodata 字符串）。
-- 工作队列名 powersave_wq，初始化函数 init_ps_core、init_soc_policy_control。
+## 函数（按符号表）
 
-## 语义（由符号 + 反汇编还原）
+```
+on_policy_update
+limit_buf_show
+limit_buf_store
+limit_buf_update
+boost_show
+boost_store
+boost_update
+init_ps_core
+init_soc_policy_control
+exit_ps_core
+exit_soc_policy_control
+init_module
+cleanup_module
+atoi
+find_next_max
+match_freq_index
+msg_alloc_atomic
+msg_free
+parse_limit_buf
+```
 
-1. init_soc_policy_control()：对每个 CPU 调 cpufreq_cpu_get，按 policy 建 freq_qos 约束（导入符号 freq_qos_add_request/update_request/remove_request），失败打印 cpufreq_cpu_get failed for CPU %d。
-2. limit_buf：32 项数组（parse_limit_buf 里出现 32×100 的初始化和 32 次循环）。字符串格式是 cpu%d=%d，每项初始 100；解析后按 cpufreq policy 的 related_cpus 掩码把同簇 CPU 的值传播（__sw_hweight64 + 掩码遍历）。
-3. boost：单值（kstrtouint 后 boost_store 判断是否 ==1，调 boost_update），推测是「性能优先」开关，改 freq_qos 的 min 约束。
-4. on_policy_update()：444 字节，在策略变化时把上述约束重新应用。
+> 状态：静态反汇编笔记，未重写代码、未编译。
 
-## 重写要点（约 300 行）
+## 语义还原（增量）
 
-- cpufreq_cpu_get() + freq_qos_add_request(&policy->constraints, FREQ_QOS_MIN/MAX, ...)；
-- kobject powersave + sysfs_create_groups，两个 attribute（boost、limit_buf）；
-- limit_buf 解析：cpu%d=%d，默认 100，按 policy->related_cpus 传播；
-- 只依赖主线 cpufreq/freq_qos API，不需要厂商私有符号，可移植性最好。
+- 仅 sysfs：`/sys/kernel/powersave/{boost,limit_buf}`；工作队列 `powersave_wq`。
+- 对每个 CPU `cpufreq_cpu_get()`，用 `freq_qos_add_request/update_request` 加约束；失败打印 `cpufreq_cpu_get failed for CPU %d`。
+- `limit_buf`：32 项数组（`parse_limit_buf` 初始化 32×100，循环 32 次），格式 `cpu%d=%d`；按 policy 的 `related_cpus` 掩码把同簇数值传播。
+- `boost`：`kstrtouint` 后判断是否 ==1，调 `boost_update`。
+- 原始源码：`soc-repo/drivers/mihw/powersave/{powersave_main.c,soc_policy_control.c}`，公开树无。
+
+重写代码：`src/reimpl/powersave/powersave.c`（约 200 行，未编译验证）。
