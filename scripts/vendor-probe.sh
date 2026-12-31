@@ -20,7 +20,12 @@ mkdir -p "$(dirname "$DST")"
 cp -a "$SRC" "$DST"
 log "源码已拷到 $DST"
 
-CFGS=""
+# 厂商 Kbuild 普遍依赖 <子系统>_ROOT 变量指向源码根（如 SYNX_ROOT/DISPLAY_ROOT/TOUCH_ROOT）
+PREFIX=$(echo "$MOD" | cut -d- -f1 | tr "[:lower:]" "[:upper:]" | tr "-" "_")
+ROOTVAR="${PREFIX}_ROOT=$DST"
+log "ROOT 变量: $ROOTVAR"
+
+CFGS="$ROOTVAR"
 for c in "$@"; do CFGS="$CFGS $c"; done
 
 LOG="$ROOT/out/vendor-probe-$MOD.log"
