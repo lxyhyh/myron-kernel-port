@@ -42,14 +42,15 @@ def objects_for(d,name):
     _txt = open(p,encoding='utf-8',errors='replace').read().replace('\\\n',' ')
     for act, ln in _eval(_txt.splitlines(), ctx):
         if not act: continue
-        m=re.match(r'\s*([A-Za-z0-9_.-]+)\s*(?::=|\+=|=)\s*(.*)', ln)
+        m=re.match(r'\s*([A-Za-z0-9_.$()\\-]+)\s*(?::=|\+=|=)\s*(.*)', ln)
         if m and not m.group(1).startswith('obj-'):
             vars_[m.group(1)].append(m.group(2)); ctx[m.group(1)]=m.group(2).strip()
         m2=re.match(r'\s*obj-[^=]*=\s*(.*)', ln)
         if m2 and objok is None and name+'.o' in m2.group(1).split(): objok=True
     outs=[]
-    for k in (name+'-y',name+'-objs',name+'-m'):
-        for v in vars_.get(k,[]):
+    for k, vs in vars_.items():
+        if not (k in (name+'-y', name+'-objs', name+'-m') or (k.startswith(name+'-$(CONFIG_') and k.endswith(')'))): continue
+        for v in vs:
             for seg in v.split():
                 mm=re.fullmatch(r'\$\(([A-Za-z0-9_.-]+)\)', seg)
                 if mm:
@@ -62,11 +63,12 @@ def objects_for_naive(d,name):
     if not os.path.exists(p): return []
     vars_=collections.defaultdict(list)
     for ln in open(p,encoding='utf-8',errors='replace').read().replace('\\\n',' ').splitlines():
-        m=re.match(r'\s*([A-Za-z0-9_.-]+)\s*(?::=|\+=|=)\s*(.*)', ln)
+        m=re.match(r'\s*([A-Za-z0-9_.$()\\-]+)\s*(?::=|\+=|=)\s*(.*)', ln)
         if m and not m.group(1).startswith('obj-'): vars_[m.group(1)].append(m.group(2))
     outs=[]
-    for k in (name+'-y',name+'-objs',name+'-m'):
-        for v in vars_.get(k,[]):
+    for k, vs in vars_.items():
+        if not (k in (name+'-y', name+'-objs', name+'-m') or (k.startswith(name+'-$(CONFIG_') and k.endswith(')'))): continue
+        for v in vs:
             for seg in v.split():
                 mm=re.fullmatch(r'\$\(([A-Za-z0-9_.-]+)\)', seg)
                 if mm:
