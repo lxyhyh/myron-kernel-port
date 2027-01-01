@@ -105,7 +105,9 @@ jobs:
             VINC="$VINC -I$(pwd)/$d"
           done
           echo "vendor include: $VINC" | head -c 400; echo
-          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" KCFLAGS="$VINC" Image 2>&1 | tee ../../intree-build.log || { echo 'Image 构建失败'; tail -80 ../../intree-build.log; exit 1; }
+          EXTRA=""; for f in vendor/qcom/*.configs.vendor; do [ -f "$f" ] && EXTRA="$EXTRA $(cat "$f")"; done
+          echo "vendor filtered cfg: $(echo $EXTRA | wc -w)" | tee -a ../../intree-build.log
+          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" KCFLAGS="$VINC" $EXTRA Image 2>&1 | tee ../../intree-build.log || { echo 'Image 构建失败'; tail -80 ../../intree-build.log; exit 1; }
           # 厂商 Kbuild 转换后 modules.order 会有重复模块名（modules_check 会报冲突），去重后再编模块
           [ -f modules.order ] && sort -u modules.order -o modules.order && echo "modules.order 去重: $(wc -l < modules.order) 行"
           EXTRA=""; for f in vendor/qcom/*.configs; do [ -f "$f" ] && EXTRA="$EXTRA $(cat "$f")"; done
