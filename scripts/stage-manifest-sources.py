@@ -75,7 +75,17 @@ def objects_for_naive(d,name):
 lines=['# manifest build: %s' % sub]; incs=set(); MOD_DIRS=[]; missing=0; built=0
 for r in sel:
     name=r['module']; d=os.path.join(ROOT,r['source_dir']); objs=objects_for(d,name)
-    if not objs: objs=objects_for_naive(d,name)
+    naive=objects_for_naive(d,name)
+    def _init_count(objs):
+        n=0
+        for o in objs:
+            c=os.path.join(d,o[:-2]+'.c')
+            if os.path.exists(c) and 'module_init(' in open(c,encoding='utf-8',errors='replace').read(): n+=1
+        return n
+    if objs and _init_count(objs)<=1 and _init_count(naive)>1:
+        pass
+    elif naive and (not objs or _init_count(naive)<=1):
+        objs=naive
     src=os.path.join(d,name+'.c'); files=[]
     # 若 Kbuild 显式给出 name-y，按它分组；不要额外把 name.c 加进来（会导致重复 module_init）
     if not objs and os.path.exists(src): files=[(name+'.c', src)]
