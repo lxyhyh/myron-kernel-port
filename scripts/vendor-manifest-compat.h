@@ -29,6 +29,8 @@ static inline int qcom_scm_register_qsee_log_buf(phys_addr_t b, size_t l) { retu
 static inline int qcom_scm_query_encrypted_log_feature(u64 *e) { return -ENODEV; }
 static inline int qcom_scm_request_encrypted_log(phys_addr_t b, size_t l, u32 id, bool a, bool c) { return -ENODEV; }
 static inline int qcom_scm_query_log_status(u64 *s) { return -ENODEV; }
+#undef MODULE_IMPORT_NS
+#define MODULE_IMPORT_NS(x)
 #endif
 #ifndef PIN_CONFIG_OUTPUT
 #define PIN_CONFIG_OUTPUT PIN_CONFIG_OUTPUT_ENABLE
