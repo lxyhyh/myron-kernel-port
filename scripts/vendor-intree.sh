@@ -71,9 +71,11 @@ done
 } > "$ACK/vendor/qcom/Kbuild"
 
 # 根 Kbuild 注入 vendor/
+if [ "${VENDOR_AS_MODULES:-0}" != "1" ]; then
 sed -i '/^obj-[ym][[:space:]]*+= vendor\//d' "$ACK/Kbuild"
 sed -i '/^obj-y[[:space:]]*+= crypto\//a obj-y += vendor/' "$ACK/Kbuild"
 grep -n 'vendor/' "$ACK/Kbuild" | head -2
+fi
 
 # 厂商内核头补进 ACK
 [ -d "$ROOT/trees/kernel-sm8850/include" ] && cp -rn "$ROOT/trees/kernel-sm8850/include/." "$ACK/include/" 2>/dev/null || true
