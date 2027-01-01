@@ -93,18 +93,6 @@ jobs:
       - name: Configure (4k)
         run: bash scripts/build-config.sh 4k --ci --resolve --tree trees/ack-7.3
 
-      - name: Apply vendor module configs
-        run: |
-          cd trees/ack-7.3
-          for f in vendor/qcom/*.configs; do
-            [ -f "$f" ] || continue
-            for c in $(cat "$f"); do
-              ./scripts/config --file .config -m "${c%=*}" || true
-            done
-          done
-          make ARCH=arm64 LLVM=1 olddefconfig >/dev/null
-          grep -c "=m" .config || true
-
       - name: Build Image + modules (in-tree)
         run: |
           set -o pipefail
