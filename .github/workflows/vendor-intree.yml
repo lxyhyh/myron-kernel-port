@@ -110,7 +110,7 @@ jobs:
           make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" KCFLAGS="$VINC" $EXTRA Image 2>&1 | tee ../../intree-build.log || { echo 'Image 构建失败'; tail -80 ../../intree-build.log; exit 1; }
           # 契约驱动：逐个模块 stage + fixup + 外部 M= 编译（模块目录优先 include，避免同名头冲突）
           WS="$GITHUB_WORKSPACE"
-          BASEINC="-I$WS/trees/ack-7.3 -I$WS/trees/kernel-sm8850 -I$WS/trees/sm8850-socrepo -I$WS/trees/sm8850-modules/qcom/opensource/audio-kernel/include -I$WS/trees/sm8850-modules/qcom/opensource/audio-kernel/include/uapi/audio -I$WS/trees/sm8850-modules/qcom/opensource/bt-kernel/include"
+          BASEINC="-I$WS/scripts/vendor-shims -I$WS/trees/kernel-sm8850/drivers/misc/hwid -I$WS/trees/myron-w-oss/drivers/remoteproc -I$WS/trees/sm8850-modules/qcom/opensource/audio-kernel/include/asoc -I$WS/trees/ack-7.3 -I$WS/trees/kernel-sm8850 -I$WS/trees/sm8850-socrepo -I$WS/trees/sm8850-modules/qcom/opensource/audio-kernel/include -I$WS/trees/sm8850-modules/qcom/opensource/audio-kernel/include/uapi/audio -I$WS/trees/sm8850-modules/qcom/opensource/bt-kernel/include"
           mkdir -p "$WS/mm"
           MODS=$(python3 - "$WS" <<'PYSEL'
           import csv,sys,os
