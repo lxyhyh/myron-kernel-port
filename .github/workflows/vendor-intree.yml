@@ -108,12 +108,18 @@ jobs:
           EXTRA=""; for f in vendor/qcom/*.configs.vendor; do [ -f "$f" ] && EXTRA="$EXTRA $(cat "$f")"; done
           echo "vendor filtered cfg: $(echo $EXTRA | wc -w)" | tee -a ../../intree-build.log
           make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" KCFLAGS="$VINC" $EXTRA Image 2>&1 | tee ../../intree-build.log || { echo 'Image 构建失败'; tail -80 ../../intree-build.log; exit 1; }
-          # 厂商 Kbuild 转换后 modules.order 会有重复模块名（modules_check 会报冲突），去重后再编模块
-          [ -f modules.order ] && sort -u modules.order -o modules.order && echo "modules.order 去重: $(wc -l < modules.order) 行"
-          EXTRA=""; for f in vendor/qcom/*.configs; do [ -f "$f" ] && EXTRA="$EXTRA $(cat "$f")"; done
-          { echo "== vendor module cfg ($(echo $EXTRA | wc -w)):"; cat vendor/qcom/*.configs 2>/dev/null; } | tee -a ../../intree-build.log
-          echo "vendor module cfg: $(echo $EXTRA | wc -w)"
-          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" KCFLAGS="$VINC" $EXTRA modules 2>&1 | tee -a ../../intree-build.log || { echo '模块构建失败'; tail -120 ../../intree-build.log; exit 1; }
+          # 外部模块方式构建厂商模块（利用已构建内核的 Module.symvers）
+          EXTRA=""; CFGVARS=""; for f in vendor/qcom/*.configs; do [ -f "$f" ] || continue; CFGVARS="$CFGVARS $(cat "$f")"; done
+          for v in $CFGVARS; do EXTRA="$EXTRA ${v%=*}=y"; done
+          echo "external module cfg: $(echo $EXTRA | wc -w)" | tee -a ../../intree-build.log
+          for m in $(ls vendor/qcom | grep -v '\.' ); do
+            [ -d "vendor/qcom/$m" ] || continue
+            echo "== building vendor module: $m" | tee -a ../../intree-build.log
+            make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" KCFLAGS="$VINC" $EXTRA M="$(pwd)/vendor/qcom/$m" modules 2>&1 | tee -a ../../intree-build.log || { echo "模块构建失败: $m"; tail -60 ../../intree-build.log; exit 1; }
+          done
+          echo '== 产出的厂商模块:'
+          find vendor/qcom -name '*.ko' | head -60
+          echo "ko 总数: $(find vendor/qcom -name '*.ko' | wc -l)"
           echo '== 产出的厂商模块:'
           find vendor/qcom -name '*.ko' | head -60
           echo "ko 总数: $(find vendor/qcom -name '*.ko' | wc -l)"
