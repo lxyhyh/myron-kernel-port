@@ -160,6 +160,15 @@ if 'trees' in parts:
             flags.add('-include '+hit[0]); break
         if os.path.basename(anc)=='trees': break
         anc=os.path.dirname(anc)
+# 厂商平台 bzl（如 eva canoe.bzl）里的 CONFIG 宏
+parts2=d.split(os.sep)
+if 'trees' in parts2:
+    rr2=os.sep.join(parts2[:parts2.index('trees')+2])
+    import glob as _g2
+    for bz in _g2.glob(os.path.join(rr2,'**','canoe.bzl'), recursive=True):
+        try: bt=open(bz,encoding='utf-8',errors='replace').read()
+        except OSError: continue
+        for mm2 in re.finditer(r'CONFIG_[A-Z0-9_]+', bt): flags.add('-D'+mm2.group(0))
 open(os.path.join(stage,'flags.txt'),'w',encoding='utf-8').write(' '.join(sorted(flags)))
 open(os.path.join(stage,'Kbuild'),'w',encoding='utf-8').write('\n'.join(lines)+'\n')
 ordered=MOD_DIRS + [x for x in sorted(incs) if x not in MOD_DIRS]
