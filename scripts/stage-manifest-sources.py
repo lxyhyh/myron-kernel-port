@@ -65,6 +65,7 @@ os.makedirs(shim,exist_ok=True)
 open(os.path.join(shim,'slimbus.h'),'w',encoding='utf-8').write('#include <linux/slimbus.h>\n')
 open(os.path.join(stage,'Kbuild'),'w',encoding='utf-8').write('\n'.join(lines)+'\n')
 open(os.path.join(stage,'incs.txt'),'w',encoding='utf-8').write(' '.join('-I'+x for x in sorted(incs)))
+SKIP_DEFINES={'CONFIG_AUDIO_QGKI'}
 defines=set()
 scan_roots=[os.path.join(ROOT,'trees/sm8850-modules/qcom/opensource/audio-kernel'), os.path.join(ROOT,'trees/sm8850-modules/qcom/opensource/bt-kernel')]
 for sr in scan_roots:
@@ -78,5 +79,5 @@ for sr in scan_roots:
 bzl=os.path.join(ROOT,'trees/sm8850-modules/qcom/opensource/audio-kernel/build/canoe.bzl')
 if os.path.exists(bzl):
     for m in re.finditer(r'CONFIG_[A-Z0-9_]+', open(bzl,encoding='utf-8',errors='replace').read()): defines.add(m.group(0))
-open(os.path.join(stage,'defines.txt'),'w',encoding='utf-8').write(' '.join('-D%s=1' % d for d in sorted(defines)))
+open(os.path.join(stage,'defines.txt'),'w',encoding='utf-8').write(' '.join('-D%s=1' % d for d in sorted(defines-SKIP_DEFINES)))
 print('staged',built,'of',len(sel),'missing',missing)
