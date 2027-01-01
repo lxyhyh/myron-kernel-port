@@ -43,7 +43,7 @@ for r in sel:
             if os.path.lexists(dst): os.unlink(dst)
             os.symlink(f,dst)
         lines.append('obj-m += %s.o' % name)
-        if len(files)>1: lines.append('%s-y := %s' % (name, ' '.join(fn[:-2]+'.o' for fn,_ in files)))
+        if len(files)>1 or files[0][0] != name+'.c': lines.append('%s-y := %s' % (name, ' '.join(fn[:-2]+'.o' for fn,_ in files)))
     else:
         rel=os.path.join('src',os.path.relpath(d,os.path.join(ROOT,'trees')))
         os.makedirs(os.path.join(stage,rel),exist_ok=True)
