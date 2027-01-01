@@ -52,6 +52,10 @@ for m in "${MODULES[@]}"; do
       grep -rqE "^config $sym$" "$ACK/drivers/Kconfig" "$ACK/sound/Kconfig" "$ACK/net/Kconfig" "$ACK/arch" "$ACK/fs/Kconfig" "$ACK/kernel" "$ACK/mm" "$ACK/security" "$ACK/crypto" "$ACK/lib" 2>/dev/null || echo "$sym"
     done < "$ACK/vendor/qcom/$m.configs" > "$ACK/vendor/qcom/$m.configs.vendor"
     python3 "$ROOT/scripts/dedupe-kbuild.py" "$dst" >/dev/null 2>&1 || true
+    if [ -f "$ROOT/scripts/vendor-flatten-kbuild.py" ]; then
+      [ -f "$dst/Kbuild" ] && mv "$dst/Kbuild" "$dst/Kbuild.orig"
+      python3 "$ROOT/scripts/vendor-flatten-kbuild.py" "$dst" "$ACK/vendor/qcom/$m.configs" "$dst/Kbuild" || true
+    fi
     log "模块化: $m（平台配置 $(wc -l < "$ACK/vendor/qcom/$m.configs") 个）"
   fi
   log "已入树: vendor/qcom/$m"
