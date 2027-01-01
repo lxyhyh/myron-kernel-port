@@ -12,6 +12,22 @@ MODULES=("$@")
 [ ${#MODULES[@]} -gt 0 ] || die "至少给一个模块名，如 audio-kernel"
 
 mkdir -p "$ACK/vendor/qcom"
+cat > "$ACK/vendor/qcom/compat73.h" <<'HDR'
+/* SPDX-License-Identifier: GPL-2.0 */
+#ifndef __VENDOR_COMPAT73_H
+#define __VENDOR_COMPAT73_H
+#ifdef CONFIG_SND_SOC
+#include <sound/soc.h>
+static inline unsigned int snd_soc_component_read32(struct snd_soc_component *c, unsigned int reg)
+{
+	unsigned int v = 0;
+	snd_soc_component_read(c, reg, &v);
+	return v;
+}
+#endif
+#endif
+HDR
+
 if [ "${VENDOR_AS_MODULES:-0}" = "1" ]; then printf 'obj-m += qcom/\n' > "$ACK/vendor/Kbuild"; else printf 'obj-y += qcom/\n' > "$ACK/vendor/Kbuild"; fi
 for m in "${MODULES[@]}"; do
   src="$SRCROOT/$m"
