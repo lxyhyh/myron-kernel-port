@@ -20,6 +20,6 @@ s=re.sub(r'(devm_thermal_of_cooling_device_register\((?:[^;])*?),\s*[^,;]*(?:of_
 s=s.replace('.remove_new =', '.remove =')
 s=s.replace('from_timer(', 'timer_container_of(')
 s=re.sub(r'devm_gpio_request\(\s*([^,]+),\s*([^,]+),\s*([^)]+)\)', lambda m: 'devm_gpio_request_one(%s, %s, GPIOF_IN, %s)' % (m.group(1),m.group(2),m.group(3)), s)
-    s='\n'.join(l for l in s.splitlines() if 'MODULE_IMPORT_NS(' not in l)
-    s=s.replace('strncpy(', 'strscpy(')
+s='\n'.join(l for l in s.splitlines() if 'MODULE_IMPORT_NS(' not in l)
+s=s.replace('strncpy(', 'strscpy(')
 if s!=o: open(p,'w',encoding='utf-8').write(s)
