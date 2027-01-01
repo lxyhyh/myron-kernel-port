@@ -51,6 +51,17 @@ for r in sel:
         lines.append('obj-m += %s.o' % os.path.join(rel,name[:-0] if False else name))
         if len(files)>1: lines.append('%s-y := %s' % (name,' '.join(os.path.join(rel,fn[:-2]+'.o') for fn,_ in files)))
     incs.add(d)
+REPO_INC=set()
+for d in incs:
+    parts=d.split(os.sep)
+    if 'trees' in parts:
+        i=parts.index('trees')
+        if i+1<len(parts):
+            rr=os.sep.join(parts[:i+2])
+            import subprocess
+            for sub in subprocess.run(['find',rr,'-type','d','-name','include'],capture_output=True,text=True).stdout.split():
+                REPO_INC.add(sub)
+incs |= REPO_INC
 open(os.path.join(stage,'Kbuild'),'w',encoding='utf-8').write('\n'.join(lines)+'\n')
 open(os.path.join(stage,'incs.txt'),'w',encoding='utf-8').write(' '.join('-I'+x for x in sorted(incs)))
 print('staged',built,'of',len(sel),'missing',missing)

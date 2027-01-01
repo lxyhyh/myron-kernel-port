@@ -115,7 +115,7 @@ jobs:
           echo "manifest cfg: $(echo $EXTRA | wc -w)" | tee -a ../../intree-build.log
           WS="$GITHUB_WORKSPACE"
           INC="-I$WS/trees/ack-7.3 -I$WS/trees/kernel-sm8850 -I$WS/trees/sm8850-socrepo $(cat "$WS/manifest-audio/incs.txt") -I$WS/manifest-audio/src/sm8850-modules/qcom/opensource/audio-kernel/include -I$WS/manifest-audio/src/kernel-sm8850/include"
-          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" KCFLAGS="$VINC $INC -Wno-missing-prototypes -Wno-unused-function -Wno-array-bounds -Wno-format" $EXTRA M="$WS/manifest-audio" modules 2>&1 | tee -a ../../intree-build.log || { echo 'manifest 构建失败'; tail -80 ../../intree-build.log; exit 1; }
+          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" KCFLAGS="$VINC $INC -Wno-missing-prototypes -Wno-unused-function -Wno-array-bounds -Wno-format -include $WS/scripts/vendor-manifest-compat.h" $EXTRA M="$WS/manifest-audio" modules 2>&1 | tee -a ../../intree-build.log || { echo 'manifest 构建失败'; tail -80 ../../intree-build.log; exit 1; }
           echo '== 产出的厂商模块:'
           find "$WS/manifest-audio" -name '*.ko' | head -60
           echo "ko 总数: $(find "$WS/manifest-audio" -name '*.ko' | wc -l)"
