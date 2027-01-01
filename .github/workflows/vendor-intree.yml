@@ -123,7 +123,7 @@ jobs:
           EXTRA=""; for f in vendor/qcom/*.configs; do [ -f "$f" ] && EXTRA="$EXTRA $(cat "$f")"; done
           { echo "== vendor module cfg ($(echo $EXTRA | wc -w)):"; cat vendor/qcom/*.configs 2>/dev/null; } | tee -a ../../intree-build.log
           echo "vendor module cfg: $(echo $EXTRA | wc -w)"
-          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" KCFLAGS="$VINC" $EXTRA modules 2>&1 | tee -a ../../intree-build.log || { echo '模块构建失败'; tail -120 ../../intree-build.log; exit 1; }
+          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" KCFLAGS="$VINC" modules 2>&1 | tee -a ../../intree-build.log || { echo '模块构建失败'; tail -120 ../../intree-build.log; exit 1; }
           echo '== 产出的厂商模块:'
           find vendor/qcom -name '*.ko' | head -60
           echo "ko 总数: $(find vendor/qcom -name '*.ko' | wc -l)"
