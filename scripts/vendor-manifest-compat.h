@@ -31,6 +31,7 @@ static inline int qcom_scm_request_encrypted_log(phys_addr_t b, size_t l, u32 id
 static inline int qcom_scm_query_log_status(u64 *s) { return -ENODEV; }
 #undef MODULE_IMPORT_NS
 #define MODULE_IMPORT_NS(x)
+#define dev_cpu_latency_qos_remove_request(r) cpu_latency_qos_remove_request((r))
 #endif
 #ifndef PIN_CONFIG_OUTPUT
 #define PIN_CONFIG_OUTPUT PIN_CONFIG_OUTPUT_ENABLE
