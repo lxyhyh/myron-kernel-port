@@ -62,6 +62,10 @@ if ! grep -q '^obj-[ym][[:space:]]*+= vendor/' "$ACK/Kbuild"; then
   grep -n 'vendor/' "$ACK/Kbuild"
 fi
 
+# 把厂商内核头（kernel-sm8850/socrepo）补进 ACK（qti-regmap-debugfs.h 等）
+if [ -d "$ROOT/trees/kernel-sm8850/include" ]; then cp -rn "$ROOT/trees/kernel-sm8850/include/." "$ACK/include/" 2>/dev/null || true; fi
+if [ -d "$ROOT/trees/sm8850-socrepo/include" ]; then cp -rn "$ROOT/trees/sm8850-socrepo/include/." "$ACK/include/" 2>/dev/null || true; fi
+
 # 生成合成 Kconfig：把厂商 Kbuild 用到的 CONFIG_* 定义成 tristate 默认 m
 if ls "$ACK"/vendor/qcom/*.configs >/dev/null 2>&1; then
   {
