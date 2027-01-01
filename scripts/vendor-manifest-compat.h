@@ -11,6 +11,12 @@
 #ifndef SND_JACK_OC_HPHL
 #define SND_JACK_OC_HPHL 0x0040
 #define msm_cpuidle_get_deep_idle_latency() 0
+#ifndef CLK_DONT_HOLD_STATE
+#define CLK_DONT_HOLD_STATE 0
+#endif
+#ifndef CONFIG_SCHED_WALT_NR_CPUS
+#define CONFIG_SCHED_WALT_NR_CPUS 8
+#endif
 #endif
 #ifndef SND_JACK_OC_HPHR
 #define SND_JACK_OC_HPHR 0x0080
