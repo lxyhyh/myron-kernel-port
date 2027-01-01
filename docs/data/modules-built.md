@@ -1,6 +1,6 @@
 # 已产出 7.3 .ko 的模块
 
-共 197 个（按设备 402 个 .ko 契约映射后编译成功）
+共 198 个（按设备 402 个 .ko 契约映射后编译成功）
 
 ## audio（34）
 - `adsp_loader_dlkm`
@@ -43,8 +43,9 @@
 - `btpower`
 - `qti_btl`
 
-## camera（1）
+## camera（2）
 - `leds-qcom-flash`
+- `msm-eva`
 
 ## display（2）
 - `drm_display_helper`
