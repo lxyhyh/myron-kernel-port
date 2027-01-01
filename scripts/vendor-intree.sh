@@ -27,11 +27,7 @@ static inline unsigned int snd_soc_component_read32(struct snd_soc_component *c,
 HDR
 
 # 顶层 vendor Kbuild
-if [ "${VENDOR_AS_MODULES:-0}" = "1" ]; then
-  echo 'obj-m += qcom/' > "$ACK/vendor/Kbuild"
-else
-  echo 'obj-y += qcom/' > "$ACK/vendor/Kbuild"
-fi
+echo 'obj-y += qcom/' > "$ACK/vendor/Kbuild"
 
 for m in "${MODULES[@]}"; do
   src="$SRCROOT/$m"; dst="$ACK/vendor/qcom/$m"
@@ -72,11 +68,7 @@ done
 
 # 根 Kbuild 注入 vendor/
 sed -i '/^obj-[ym][[:space:]]*+= vendor\//d' "$ACK/Kbuild"
-if [ "${VENDOR_AS_MODULES:-0}" = "1" ]; then
-  sed -i '/^obj-y[[:space:]]*+= crypto\//a obj-m += vendor/' "$ACK/Kbuild"
-else
-  sed -i '/^obj-y[[:space:]]*+= crypto\//a obj-y += vendor/' "$ACK/Kbuild"
-fi
+sed -i '/^obj-y[[:space:]]*+= crypto\//a obj-y += vendor/' "$ACK/Kbuild"
 grep -n 'vendor/' "$ACK/Kbuild" | head -2
 
 # 厂商内核头补进 ACK
