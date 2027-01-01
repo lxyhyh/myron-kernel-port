@@ -140,6 +140,16 @@ for mk in ('Kbuild','Makefile'):
     mp=os.path.join(d,mk)
     if os.path.exists(mp):
         for mm in re.finditer(r'-D[A-Za-z0-9_]+', open(mp,encoding='utf-8',errors='replace').read()): flags.add(mm.group(0))
+# 厂商平台配置文件（如 gki_canoetouchconf.h）通过 -include 注入
+parts=d.split(os.sep)
+if 'trees' in parts:
+    i=parts.index('trees'); rr=os.sep.join(parts[:i+2])
+    import glob as _glob
+    for cf in _glob.glob(os.path.join(rr,'**','config','*.h'), recursive=True) + _glob.glob(os.path.join(rr,'config','*.h')):
+        low=os.path.basename(cf).lower()
+        if 'canoe' in low or ('gki' in low and 'conf' in low):
+            flags.add('-include '+cf)
+            break
 open(os.path.join(stage,'flags.txt'),'w',encoding='utf-8').write(' '.join(sorted(flags)))
 open(os.path.join(stage,'Kbuild'),'w',encoding='utf-8').write('\n'.join(lines)+'\n')
 ordered=MOD_DIRS + [x for x in sorted(incs) if x not in MOD_DIRS]
