@@ -109,7 +109,7 @@ jobs:
           echo "vendor filtered cfg: $(echo $EXTRA | wc -w)" | tee -a ../../intree-build.log
           make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" KCFLAGS="$VINC" $EXTRA Image 2>&1 | tee ../../intree-build.log || { echo 'Image 构建失败'; tail -80 ../../intree-build.log; exit 1; }
           # 契约驱动：按设备 vendor_dlkm 的 .ko 清单 stage 源码并生成显式 Kbuild
-          python3 scripts/stage-manifest-sources.py audio "$GITHUB_WORKSPACE/manifest-audio" --symlink
+          python3 "$GITHUB_WORKSPACE/scripts/stage-manifest-sources.py" audio "$GITHUB_WORKSPACE/manifest-audio" --symlink
           EXTRA=""
           for f in vendor/qcom/audio-kernel.configs; do [ -f "$f" ] || continue; for c in $(cat "$f"); do EXTRA="$EXTRA ${c%=*}=y"; done; done
           echo "manifest cfg: $(echo $EXTRA | wc -w)" | tee -a ../../intree-build.log
