@@ -32,6 +32,7 @@ for r in sel:
     src=os.path.join(d,name+'.c'); files=[]
     if os.path.exists(src): files=[(name+'.c', src)]
     for i,o in enumerate(objs):
+        if any(x in o for x in SKIP_SRC): continue
         c=os.path.join(d,o[:-2]+'.c')
         if os.path.exists(c): files.append(('%s_%d.c' % (name,i), c))
     if not files: missing+=1; lines.append('# MISSING %s' % name); continue
@@ -65,6 +66,7 @@ os.makedirs(shim,exist_ok=True)
 open(os.path.join(shim,'slimbus.h'),'w',encoding='utf-8').write('#include <linux/slimbus.h>\n')
 open(os.path.join(stage,'Kbuild'),'w',encoding='utf-8').write('\n'.join(lines)+'\n')
 open(os.path.join(stage,'incs.txt'),'w',encoding='utf-8').write(' '.join('-I'+x for x in sorted(incs)))
+SKIP_SRC=('legacy',)
 SKIP_DEFINES={'CONFIG_AUDIO_QGKI'}
 defines=set()
 scan_roots=[os.path.join(ROOT,'trees/sm8850-modules/qcom/opensource/audio-kernel'), os.path.join(ROOT,'trees/sm8850-modules/qcom/opensource/bt-kernel')]
