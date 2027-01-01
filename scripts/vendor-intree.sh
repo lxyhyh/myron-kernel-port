@@ -46,7 +46,7 @@ for m in "${MODULES[@]}"; do
       sed -i -E '/^[[:space:]]*obj-y[[:space:]]*:?\+?=[[:space:]]*\.\/?[[:space:]]*$/d; s/^([[:space:]]*)obj-y([[:space:]]*:?\+?=)/\1obj-m\2/' "$f"
     done
     grep -rhoE 'obj-\$\((CONFIG_[A-Z0-9_]+)\)' "$dst" --include=Kbuild --include=Makefile 2>/dev/null \
-      | sed -E 's/.*\((CONFIG_[A-Z0-9_]+)\).*/\1/' | sort -u | while read -r sym; do grep -rqE "^config $sym$" "$ACK/drivers/Kconfig" "$ACK/sound/Kconfig" "$ACK/net/Kconfig" "$ACK/arch" "$ACK/fs/Kconfig" "$ACK/kernel" "$ACK/mm" "$ACK/security" "$ACK/crypto" "$ACK/lib" 2>/dev/null || echo "$sym=m"; done > "$ACK/vendor/qcom/$m.configs" || true
+      | sed -E 's/.*\((CONFIG_[A-Z0-9_]+)\).*/\1=m/' | sort -u > "$ACK/vendor/qcom/$m.configs" || true
     touch "$ACK/vendor/qcom/$m.configs"
     python3 "$ROOT/scripts/dedupe-kbuild.py" "$dst" >/dev/null 2>&1 || true
     log "已转换为模块构建: $m（配置开关 $(wc -l < "$ACK/vendor/qcom/$m.configs") 个）"
