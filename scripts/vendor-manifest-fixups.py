@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""对 manifest 编译用的源码副本做 7.3 API 适配（仅机械改名，不改逻辑）。"""
+"""manifest 源码副本的 7.3 API 适配。"""
 import re, sys
 p=sys.argv[1]
 s=open(p,encoding='utf-8',errors='replace').read()
@@ -10,4 +10,6 @@ s=re.sub(r'\bdapm->component\b', 'snd_soc_dapm_to_component(dapm)', s)
 s=s.replace('snd_soc_dapm_kcontrol_widget(', 'snd_soc_dapm_kcontrol_to_widget(')
 s=s.replace('snd_soc_component_get_dapm(', 'snd_soc_component_to_dapm(')
 s=s.replace('snd_soc_kcontrol_component(', 'snd_kcontrol_chip(')
+# 7.3: devm_thermal_of_cooling_device_register(dev, u32 id, type, data, ops)，去掉 of_node 参数
+s=re.sub(r'(devm_thermal_of_cooling_device_register\((?:[^;])*?),\s*[^,;]*(?:of_node|node)[^,;]*,', r'\1, 0,', s, flags=re.S)
 if s!=o: open(p,'w',encoding='utf-8').write(s)
