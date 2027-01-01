@@ -3,6 +3,7 @@
 import csv, os, re, sys, shutil, collections
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sub=sys.argv[1]; stage=sys.argv[2]; flat='--flat' in sys.argv
+SKIP_SRC=('legacy',)
 os.makedirs(stage, exist_ok=True)
 rows=list(csv.DictReader(open(os.path.join(ROOT,'docs/data/module-build-map.csv'),encoding='utf-8')))
 subs={r['module']:r['subsystem'] for r in csv.DictReader(open(os.path.join(ROOT,'docs/data/modules.csv'),encoding='utf-8'))}
@@ -66,7 +67,6 @@ os.makedirs(shim,exist_ok=True)
 open(os.path.join(shim,'slimbus.h'),'w',encoding='utf-8').write('#include <linux/slimbus.h>\n')
 open(os.path.join(stage,'Kbuild'),'w',encoding='utf-8').write('\n'.join(lines)+'\n')
 open(os.path.join(stage,'incs.txt'),'w',encoding='utf-8').write(' '.join('-I'+x for x in sorted(incs)))
-SKIP_SRC=('legacy',)
 SKIP_DEFINES={'CONFIG_AUDIO_QGKI'}
 defines=set()
 scan_roots=[os.path.join(ROOT,'trees/sm8850-modules/qcom/opensource/audio-kernel'), os.path.join(ROOT,'trees/sm8850-modules/qcom/opensource/bt-kernel')]
