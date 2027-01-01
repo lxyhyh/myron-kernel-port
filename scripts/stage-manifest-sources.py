@@ -103,6 +103,12 @@ for r in sel:
         if os.path.lexists(dst): os.unlink(dst)
         shutil.copy2(f,dst)
         # 复制同目录头文件到 stage 并应用 fixup（quoted include 优先命中）
+        # 原树头文件就地 fixup（子目录 include ../xxx.h 会绕过 stage 副本）
+        for _h in __import__('glob').glob(os.path.join(d,'**','*.h'), recursive=True):
+            try:
+                import subprocess
+                subprocess.run(['python3', os.path.join(ROOT,'scripts/vendor-manifest-fixups.py'), _h], check=False)
+            except Exception: pass
         for hf in os.listdir(d):
             if not hf.endswith('.h'): continue
             hdst=os.path.join(stage,hf)
