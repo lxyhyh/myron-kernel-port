@@ -18,6 +18,8 @@ RE_FBRE = re.compile(r'drm_fb_helper_restore_fbdev_mode_unlocked\(([^,()]+)\)')
 RE_COOL = re.compile(r'(?<!devm_)thermal_of_cooling_device_register\(([^,]+),')
 
 def fix(s):
+    s = s.replace('snd_soc_component_get_dapm(', 'snd_soc_component_to_dapm(')
+    s = re.sub(r'snd_soc_component_get_bias_level\(([^)]+)\)', r'snd_soc_dapm_get_bias_level(snd_soc_component_to_dapm(\1))', s)
     s = s.replace('snd_soc_kcontrol_component(', 'snd_kcontrol_chip(')
     s = re.sub(r'\n\s*\.use_64bit_seqno\s*=\s*\w+,', '', s)
     s = re.sub(r'if \([^)]*->ops->fence_value_str\)\s*\{.*?\}', '', s, flags=re.S)
