@@ -7,7 +7,7 @@ SKIP_SRC=('legacy',)
 os.makedirs(stage, exist_ok=True)
 rows=list(csv.DictReader(open(os.path.join(ROOT,'docs/data/module-build-map.csv'),encoding='utf-8')))
 subs={r['module']:r['subsystem'] for r in csv.DictReader(open(os.path.join(ROOT,'docs/data/modules.csv'),encoding='utf-8'))}
-SKIP={'frpc-adsprpc'}
+SKIP={'frpc-adsprpc','qcom_q6v5_pas'}
 sel=[r for r in rows if r['status']=='mapped' and subs.get(r['module'])==sub and r['module'] not in SKIP]
 def objects_for(d,name):
     p=os.path.join(d,'Kbuild')
