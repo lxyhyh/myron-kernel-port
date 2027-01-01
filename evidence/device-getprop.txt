@@ -7,7 +7,7 @@
 [ro.build.characteristics]: [default]
 [ro.build.date]: [Fri Dec 25 09:45:54 CST 2026]
 [ro.build.date.utc]: [1798163154]
-[ro.build.description]: [myron-user 17 CP2A.260605.016 OS4.0.6.0.XPMCNXM release-keys]
+[ro.build.description]: [<redacted>]
 [ro.build.display.id]: [CP2A.260605.016]
 [ro.build.fingerprint]: [<redacted>]
 [ro.build.flavor]: [myron-user]

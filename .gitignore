@@ -10,3 +10,5 @@ __pycache__/
 out/
 reports/
 trees/
+# DSH task suite runtime state
+.dsh/tasks/

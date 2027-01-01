@@ -18,7 +18,7 @@
 ## 系统身份（注意：两个指纹不一致）
 
 ```
-ro.build.fingerprint        <redacted>
+ro.build.fingerprint <redacted>
 ro.system.build.fingerprint <redacted>
 ro.vendor.build.fingerprint <redacted>
 /proc/cmdline               swinfo.fingerprint=<redacted>
