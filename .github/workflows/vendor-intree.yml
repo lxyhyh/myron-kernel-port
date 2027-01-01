@@ -8,6 +8,10 @@ on:
         description: '要入树的模块（空格分隔，如 audio-kernel）'
         required: true
         default: audio-kernel
+      subsystem:
+        description: '子系统（audio/display/touch/camera/thermal）'
+        required: false
+        default: 'audio'
       as_modules:
         description: '把 obj-y 转成 obj-m（产出 .ko，1=是）'
         required: false
@@ -120,7 +124,7 @@ jobs:
           WS=sys.argv[1]
           subs={r['module']:r['subsystem'] for r in csv.DictReader(open(os.path.join(WS,'docs/data/modules.csv'),encoding='utf-8'))}
           for r in csv.DictReader(open(os.path.join(WS,'docs/data/module-build-map.csv'),encoding='utf-8')):
-              if r['status']=='mapped' and subs.get(r['module'])=='audio' and r['module'] not in ('frpc-adsprpc','qcom_q6v5_pas'):
+              if r['status']=='mapped' and subs.get(r['module'])=='${{ inputs.subsystem }}' and r['module'] not in ('frpc-adsprpc','qcom_q6v5_pas'):
                   print(r['module'])
           PYSEL
           )
@@ -129,7 +133,7 @@ jobs:
           for m in $MODS; do
             d="$WS/mm/$m"
             rm -rf "$d"
-            python3 "$WS/scripts/stage-manifest-sources.py" audio "$d" --flat --only="$m" >/dev/null || { FAILED="$FAILED $m"; continue; }
+            python3 "$WS/scripts/stage-manifest-sources.py" ${{ inputs.subsystem }} "$d" --flat --only="$m" >/dev/null || { FAILED="$FAILED $m"; continue; }
             for f in "$d"/*.c; do python3 "$WS/scripts/vendor-manifest-fixups.py" "$f"; done
             if ! ls "$d"/*.c >/dev/null 2>&1; then FAILED="$FAILED $m"; continue; fi
             if KBUILD_MODPOST_WARN=1 make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" KCFLAGS="$BASEINC $(cat "$d/incs.txt") -I$d/shim -Wno-missing-prototypes -Wno-unused-function -Wno-array-bounds -Wno-format -Wno-macro-redefined -Wno-misleading-indentation -Wno-unused-variable -Wno-unused-label -Wno-incompatible-function-pointer-types -include $WS/scripts/vendor-manifest-compat.h $(cat "$d/defines.txt")" M="$d" modules > "$WS/mm/$m.log" 2>&1; then
