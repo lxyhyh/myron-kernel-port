@@ -108,6 +108,9 @@ jobs:
           EXTRA=""; for f in vendor/qcom/*.configs.vendor; do [ -f "$f" ] && EXTRA="$EXTRA $(cat "$f")"; done
           echo "vendor filtered cfg: $(echo $EXTRA | wc -w)" | tee -a ../../intree-build.log
           make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" KCFLAGS="$VINC" $EXTRA Image 2>&1 | tee ../../intree-build.log || { echo 'Image 构建失败'; tail -80 ../../intree-build.log; exit 1; }
+          # 让内核自己跑一遍 modules，生成含全部导出符号的 Module.symvers（外部 M= 依赖它）
+          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" KCFLAGS="$VINC" modules >> ../../intree-build.log 2>&1 || { echo '内核 modules 构建失败'; tail -60 ../../intree-build.log; exit 1; }
+          echo "Module.symvers: $(wc -l < Module.symvers 2>/dev/null || echo 0) 行" | tee -a ../../intree-build.log
           # 契约驱动：逐个模块 stage + fixup + 外部 M= 编译（模块目录优先 include，避免同名头冲突）
           WS="$GITHUB_WORKSPACE"
           BASEINC="-I$WS/scripts/vendor-shims -I$WS/trees/kernel-sm8850/drivers/misc/hwid -I$WS/trees/myron-w-oss/drivers/remoteproc -I$WS/trees/sm8850-modules/qcom/opensource/audio-kernel/include/asoc -I$WS/trees/ack-7.3 -I$WS/trees/kernel-sm8850 -I$WS/trees/sm8850-socrepo -I$WS/trees/sm8850-modules/qcom/opensource/audio-kernel/include -I$WS/trees/sm8850-modules/qcom/opensource/audio-kernel/include/uapi/audio -I$WS/trees/sm8850-modules/qcom/opensource/bt-kernel/include"
