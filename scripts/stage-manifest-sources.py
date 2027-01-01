@@ -143,13 +143,15 @@ for mk in ('Kbuild','Makefile'):
 # 厂商平台配置文件（如 gki_canoetouchconf.h）通过 -include 注入
 parts=d.split(os.sep)
 if 'trees' in parts:
-    i=parts.index('trees'); rr=os.sep.join(parts[:i+2])
     import glob as _glob
-    for cf in _glob.glob(os.path.join(rr,'**','config','*.h'), recursive=True) + _glob.glob(os.path.join(rr,'config','*.h')):
-        low=os.path.basename(cf).lower()
-        if 'canoe' in low or ('gki' in low and 'conf' in low):
-            flags.add('-include '+cf)
-            break
+    anc=d
+    for _ in range(4):
+        cand=_glob.glob(os.path.join(anc,'config','*.h'))
+        hit=[c for c in cand if 'canoe' in os.path.basename(c).lower()]
+        if hit:
+            flags.add('-include '+hit[0]); break
+        if os.path.basename(anc)=='trees': break
+        anc=os.path.dirname(anc)
 open(os.path.join(stage,'flags.txt'),'w',encoding='utf-8').write(' '.join(sorted(flags)))
 open(os.path.join(stage,'Kbuild'),'w',encoding='utf-8').write('\n'.join(lines)+'\n')
 ordered=MOD_DIRS + [x for x in sorted(incs) if x not in MOD_DIRS]
