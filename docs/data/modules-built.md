@@ -1,6 +1,6 @@
 # 已产出 7.3 .ko 的模块
 
-共 185 个（按设备 402 个 .ko 契约映射后编译成功）
+共 197 个（按设备 402 个 .ko 契约映射后编译成功）
 
 ## audio（34）
 - `adsp_loader_dlkm`
@@ -61,16 +61,17 @@
 - `governor_msm_adreno_ro`
 - `gpucc-chora`
 
-## modem（7）
+## modem（8）
 - `mca_qcom_smem`
 - `qcom_glink_spss`
 - `qti-glink-adc`
 - `rmnet_offload`
 - `rmnet_perf`
 - `rmnet_perf_tether`
+- `rmnet_sch`
 - `ucsi_qti_glink`
 
-## other（101）
+## other（108）
 - `audpkt_ion_dlkm`
 - `boot_stats`
 - `bq27z561`
@@ -85,6 +86,7 @@
 - `debugcc-chora`
 - `debugcc-sm4450`
 - `eud`
+- `f_fs_ipc_log`
 - `fsa4480_i2c`
 - `gh_ctrl`
 - `gh_rm_booster`
@@ -93,6 +95,7 @@
 - `hl7603`
 - `hung_task_enh`
 - `hvc_gunyah`
+- `ir-spi`
 - `leds-qcom-lpg`
 - `leds-qpnp-vibrator-ldo`
 - `llcc_heuristics`
@@ -129,17 +132,21 @@
 - `mca_strategy_quickchg`
 - `mca_sysfs`
 - `mca_vbat_ovp_monitor`
+- `mca_voter`
 - `mca_wireless_revchg`
 - `mca_workqueue`
 - `microdump_collector`
 - `mpam_msc_slc`
+- `mtdoops`
 - `nb7vpq904m`
 - `nuvolta_1671`
+- `nxp-nci`
 - `pci_phy_access`
 - `phy-msm-snps-hs`
 - `phy-qcom-emu`
 - `phy-qcom-qmp-combo`
 - `pinctrl-spmi-mpp`
+- `pinctrl_lpi_dlkm`
 - `platform_mpam`
 - `pm8941-pwrkey`
 - `qcom-cpufreq-hw-debug`
@@ -172,6 +179,7 @@
 - `spf_core_dlkm`
 - `stub_dlkm`
 - `sysmon_subsystem_stats`
+- `tfa98xx_dlkm`
 
 ## power（10）
 - `charger-ulog-glink`
@@ -185,11 +193,13 @@
 - `spmi-pmic-arb-debug`
 - `spmi-pmic-err-debug`
 
-## security（2）
+## security（3）
 - `qcrypto-msm_dlkm`
 - `qsee_ipc_irq_bridge`
+- `tz_log_dlkm`
 
-## sensors（5）
+## sensors（6）
+- `qti_qmi_sensor_v2`
 - `stm_console`
 - `stm_core`
 - `stm_ftrace`
@@ -199,6 +209,10 @@
 ## thermal（2）
 - `mi_thermal_interface`
 - `thermal_config`
+
+## touch（2）
+- `focaltech_touch_3683`
+- `xiaomi_touch`
 
 ## usb（9）
 - `mca_lpd_detect`
