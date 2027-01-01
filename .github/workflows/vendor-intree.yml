@@ -117,7 +117,7 @@ jobs:
             VINC="$VINC -I$(pwd)/$d"
           done
           echo "vendor include: $VINC" | head -c 400; echo
-          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" KCFLAGS="$VINC" Image modules 2>&1 | tee ../../intree-build.log || { echo '构建失败'; tail -80 ../../intree-build.log; exit 1; }
+          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" KCFLAGS="$VINC -Wno-missing-prototypes -Wno-array-bounds -Wno-format" Image modules 2>&1 | tee ../../intree-build.log || { echo '构建失败'; tail -80 ../../intree-build.log; exit 1; }
           echo '== 产出的厂商模块:'
           find vendor/qcom -name '*.ko' | head -60
           echo "ko 总数: $(find vendor/qcom -name '*.ko' | wc -l)"
