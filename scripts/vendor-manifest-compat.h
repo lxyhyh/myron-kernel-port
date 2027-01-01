@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0 */
-/* manifest 构建兼容宏：纯宏，不 include 任何头，避免 pr_fmt 冲突 */
+/* manifest 兼容宏：纯宏，避免 pr_fmt 冲突 */
 #ifndef __VENDOR_MANIFEST_COMPAT_H
 #define __VENDOR_MANIFEST_COMPAT_H
 #define del_timer(t) timer_delete(t)
@@ -7,4 +7,14 @@
 #define snd_soc_kcontrol_component(k) snd_kcontrol_chip(k)
 #define snd_soc_component_get_dapm(c) snd_soc_component_to_dapm(c)
 #define snd_soc_component_get_bias_level(c) snd_soc_dapm_get_bias_level(snd_soc_component_to_dapm(c))
+/* 厂商下行的 jack 位（上游 7.3 没有，值沿用高通 msm 内核） */
+#ifndef SND_JACK_OC_HPHL
+#define SND_JACK_OC_HPHL 0x0040
+#endif
+#ifndef SND_JACK_OC_HPHR
+#define SND_JACK_OC_HPHR 0x0080
+#endif
+#ifndef SND_JACK_UNSUPPORTED
+#define SND_JACK_UNSUPPORTED 0x0100
+#endif
 #endif
