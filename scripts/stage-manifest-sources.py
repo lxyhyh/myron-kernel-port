@@ -8,6 +8,8 @@ os.makedirs(stage, exist_ok=True)
 rows=list(csv.DictReader(open(os.path.join(ROOT,'docs/data/module-build-map.csv'),encoding='utf-8')))
 subs={r['module']:r['subsystem'] for r in csv.DictReader(open(os.path.join(ROOT,'docs/data/modules.csv'),encoding='utf-8'))}
 SKIP={'frpc-adsprpc','qcom_q6v5_pas'}
+only=[a.split('=',1)[1] for a in sys.argv if a.startswith('--only=')]
+if only: rows=[r for r in rows if r['module'] in only]
 sel=[r for r in rows if r['status']=='mapped' and subs.get(r['module'])==sub and r['module'] not in SKIP]
 def objects_for(d,name):
     p=os.path.join(d,'Kbuild')
@@ -27,7 +29,7 @@ def objects_for(d,name):
                     for vv in vars_.get(mm.group(1),[]): outs.extend(x for x in vv.split() if x.endswith('.o'))
                 elif seg.endswith('.o'): outs.append(seg)
     seen=set(); return [o for o in outs if not (o in seen or seen.add(o))]
-lines=['# manifest build: %s' % sub]; incs=set(); missing=0; built=0
+lines=['# manifest build: %s' % sub]; incs=set(); MOD_DIRS=[]; missing=0; built=0
 for r in sel:
     name=r['module']; d=os.path.join(ROOT,r['source_dir']); objs=objects_for(d,name)
     src=os.path.join(d,name+'.c'); files=[]
@@ -37,7 +39,7 @@ for r in sel:
         c=os.path.join(d,o[:-2]+'.c')
         if os.path.exists(c): files.append(('%s_%d.c' % (name,i), c))
     if not files: missing+=1; lines.append('# MISSING %s' % name); continue
-    built+=1; incs.add(d)
+    built+=1; incs.add(d); MOD_DIRS.append(d)
     for fn,f in files:
         dst=os.path.join(stage,fn)
         if os.path.lexists(dst): os.unlink(dst)
@@ -66,7 +68,8 @@ shim=os.path.join(stage,'shim','linux','slimbus')
 os.makedirs(shim,exist_ok=True)
 open(os.path.join(shim,'slimbus.h'),'w',encoding='utf-8').write('#include <linux/slimbus.h>\n')
 open(os.path.join(stage,'Kbuild'),'w',encoding='utf-8').write('\n'.join(lines)+'\n')
-open(os.path.join(stage,'incs.txt'),'w',encoding='utf-8').write(' '.join('-I'+x for x in sorted(incs)))
+ordered=MOD_DIRS + [x for x in sorted(incs) if x not in MOD_DIRS]
+open(os.path.join(stage,'incs.txt'),'w',encoding='utf-8').write(' '.join('-I'+x for x in ordered))
 SKIP_DEFINES={'CONFIG_AUDIO_QGKI'}
 defines=set()
 scan_roots=[os.path.join(ROOT,'trees/sm8850-modules/qcom/opensource/audio-kernel'), os.path.join(ROOT,'trees/sm8850-modules/qcom/opensource/bt-kernel')]
