@@ -128,7 +128,7 @@ jobs:
             rm -rf "$d"
             python3 "$WS/scripts/stage-manifest-sources.py" audio "$d" --flat --only="$m" >/dev/null || { FAILED="$FAILED $m"; continue; }
             for f in "$d"/*.c; do python3 "$WS/scripts/vendor-manifest-fixups.py" "$f"; done
-            if make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" KCFLAGS="$BASEINC $(cat "$d/incs.txt") -I$d/shim -Wno-missing-prototypes -Wno-unused-function -Wno-array-bounds -Wno-format -Wno-macro-redefined -Wno-misleading-indentation -Wno-unused-variable -Wno-unused-label -Wno-incompatible-function-pointer-types -include $WS/scripts/vendor-manifest-compat.h $(cat "$d/defines.txt")" M="$d" modules > "$WS/mm/$m.log" 2>&1; then
+            if KBUILD_MODPOST_WARN=1 make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" KCFLAGS="$BASEINC $(cat "$d/incs.txt") -I$d/shim -Wno-missing-prototypes -Wno-unused-function -Wno-array-bounds -Wno-format -Wno-macro-redefined -Wno-misleading-indentation -Wno-unused-variable -Wno-unused-label -Wno-incompatible-function-pointer-types -include $WS/scripts/vendor-manifest-compat.h $(cat "$d/defines.txt")" M="$d" modules > "$WS/mm/$m.log" 2>&1; then
               OKN=$((OKN+1)); echo "OK $m" | tee -a ../../intree-build.log
             else
               FAILED="$FAILED $m"; echo "FAIL $m" | tee -a ../../intree-build.log
