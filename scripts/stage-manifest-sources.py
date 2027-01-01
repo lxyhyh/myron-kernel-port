@@ -33,6 +33,8 @@ lines=['# manifest build: %s' % sub]; incs=set(); MOD_DIRS=[]; missing=0; built=
 for r in sel:
     name=r['module']; d=os.path.join(ROOT,r['source_dir']); objs=objects_for(d,name)
     src=os.path.join(d,name+'.c'); files=[]
+    # 若 Kbuild 显式给出 name-y，按它分组；不要额外把 name.c 加进来（会导致重复 module_init）
+    if not objs and os.path.exists(src): files=[(name+'.c', src)]
     if os.path.exists(src): files=[(name+'.c', src)]
     for i,o in enumerate(objs):
         if any(x in o for x in SKIP_SRC): continue
