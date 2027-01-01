@@ -18,8 +18,8 @@ on:
         default: '0'
 
 concurrency:
-  group: vendor-intree-${{ github.ref }}
-  cancel-in-progress: true
+  group: vendor-intree-${{ github.ref }}-${{ inputs.subsystem }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
