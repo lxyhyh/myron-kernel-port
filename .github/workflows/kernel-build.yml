@@ -105,6 +105,9 @@ jobs:
 
       - name: Build initramfs
         run: bash scripts/build-initramfs.sh out/initramfs-${{ env.PAGES }} BOOT_TEST_OK
+      - name: Build boot image
+        run: bash scripts/make-boot-image.sh ${{ env.PAGES }} out/boot-${{ env.PAGES }}.img
+
       - name: Report build artifact
         run: |
           ls -l trees/ack-7.3/arch/arm64/boot/Image
@@ -122,6 +125,7 @@ jobs:
             trees/ack-7.3/Module.symvers
             out/config-4k.resolved.config
             out/initramfs-4k/initramfs.cpio.gz
+            out/boot-4k.img
             build-4k.log
 
   build-16k:
@@ -217,6 +221,9 @@ jobs:
 
       - name: Build initramfs
         run: bash scripts/build-initramfs.sh out/initramfs-${{ env.PAGES }} BOOT_TEST_OK
+      - name: Build boot image
+        run: bash scripts/make-boot-image.sh ${{ env.PAGES }} out/boot-${{ env.PAGES }}.img
+
       - name: Report build artifact
         run: |
           ls -l trees/ack-7.3/arch/arm64/boot/Image
@@ -235,4 +242,5 @@ jobs:
             trees/ack-7.3/Module.symvers
             out/config-16k.resolved.config
             out/initramfs-16k/initramfs.cpio.gz
+            out/boot-16k.img
             build-16k.log
