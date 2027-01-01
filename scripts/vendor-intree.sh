@@ -42,7 +42,7 @@ done
 # 生成 vendor/qcom/Kbuild，把各模块目录纳入构建
 {
   echo '# 自动生成：厂商子系统入树入口'
-  echo 'subdir-ccflags-y += -Wno-unused-function -Wno-missing-prototypes -Wno-array-bounds -Wno-format'
+  echo 'subdir-ccflags-y += -Wno-unused-function -Wno-missing-prototypes -Wno-array-bounds -Wno-format -include $(srctree)/vendor/qcom/compat73.h'
   for m in "${MODULES[@]}"; do
     if [ "${VENDOR_AS_MODULES:-0}" = "1" ]; then echo "obj-m += $m/"; else echo "obj-y += $m/"; fi
   done
