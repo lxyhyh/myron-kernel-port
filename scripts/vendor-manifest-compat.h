@@ -13,6 +13,18 @@
 #define msm_cpuidle_get_deep_idle_latency() 0
 #ifndef CLK_DONT_HOLD_STATE
 #define CLK_DONT_HOLD_STATE 0
+#include <linux/hrtimer.h>
+static inline void vendor_hrtimer_init(struct hrtimer *t, clockid_t c, enum hrtimer_mode m)
+{
+	hrtimer_setup(t, NULL, c, m);
+}
+#define hrtimer_init vendor_hrtimer_init
+#ifndef dev_cpu_latency_qos_update_request
+#define dev_cpu_latency_qos_update_request(req, val) cpu_latency_qos_update_request((req), (val))
+#endif
+#ifndef PIN_CONFIG_OUTPUT
+#define PIN_CONFIG_OUTPUT PIN_CONFIG_OUTPUT_ENABLE
+#endif
 #endif
 #ifndef CONFIG_SCHED_WALT_NR_CPUS
 #define CONFIG_SCHED_WALT_NR_CPUS 8
