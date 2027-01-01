@@ -135,6 +135,12 @@ incs |= REPO_INC
 shim=os.path.join(stage,'shim','linux','slimbus')
 os.makedirs(shim,exist_ok=True)
 open(os.path.join(shim,'slimbus.h'),'w',encoding='utf-8').write('#include <linux/slimbus.h>\n')
+flags=set()
+for mk in ('Kbuild','Makefile'):
+    mp=os.path.join(d,mk)
+    if os.path.exists(mp):
+        for mm in re.finditer(r'-D[A-Za-z0-9_]+', open(mp,encoding='utf-8',errors='replace').read()): flags.add(mm.group(0))
+open(os.path.join(stage,'flags.txt'),'w',encoding='utf-8').write(' '.join(sorted(flags)))
 open(os.path.join(stage,'Kbuild'),'w',encoding='utf-8').write('\n'.join(lines)+'\n')
 ordered=MOD_DIRS + [x for x in sorted(incs) if x not in MOD_DIRS]
 open(os.path.join(stage,'incs.txt'),'w',encoding='utf-8').write(' '.join('-I'+x for x in ordered))
