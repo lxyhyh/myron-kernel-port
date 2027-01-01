@@ -147,7 +147,6 @@ jobs:
         with:
           name: vendor-intree-log
           if-no-files-found: warn
-          path: intree-build.log
           path: |
             intree-build.log
             mm/*.log
