@@ -7,7 +7,8 @@ flat='--flat' in sys.argv
 os.makedirs(stage, exist_ok=True)
 rows=list(csv.DictReader(open(os.path.join(ROOT,'docs/data/module-build-map.csv'),encoding='utf-8')))
 subs={r['module']:r['subsystem'] for r in csv.DictReader(open(os.path.join(ROOT,'docs/data/modules.csv'),encoding='utf-8'))}
-sel=[r for r in rows if r['status']=='mapped' and subs.get(r['module'])==sub]
+SKIP={'frpc-adsprpc'}
+sel=[r for r in rows if r['status']=='mapped' and subs.get(r['module'])==sub and r['module'] not in SKIP]
 def objects_for(d,name):
     p=os.path.join(d,'Kbuild')
     if not os.path.exists(p): p=os.path.join(d,'Makefile')
@@ -62,6 +63,20 @@ for d in incs:
             for sub in subprocess.run(['find',rr,'-type','d','-name','include'],capture_output=True,text=True).stdout.split():
                 REPO_INC.add(sub)
 incs |= REPO_INC
+defines=set()
+scan_roots=[os.path.join(ROOT,'trees/sm8850-modules/qcom/opensource/audio-kernel'), os.path.join(ROOT,'trees/sm8850-modules/qcom/opensource/bt-kernel')]
+for sr in scan_roots:
+    for dp,dn,fn in os.walk(sr):
+        for f2 in fn:
+            if not f2.endswith(('.c','.h')): continue
+            try: txt=open(os.path.join(dp,f2),encoding='utf-8',errors='replace').read()
+            except OSError: continue
+            for m in re.finditer(r'IS_ENABLED\(\s*(CONFIG_[A-Z0-9_]+)\s*\)', txt): defines.add(m.group(1))
+open(os.path.join(stage,'defines.txt'),'w',encoding='utf-8').write(' '.join('-D%s=1' % d for d in sorted(defines)))
+    try: txt=open(os.path.join(stage,fn),encoding='utf-8',errors='replace').read()
+    except OSError: continue
+    for m in re.finditer(r'IS_ENABLED\(\s*(CONFIG_[A-Z0-9_]+)\s*\)', txt): defines.add(m.group(1))
+open(os.path.join(stage,'defines.txt'),'w').write(' '.join('-D%s=1' % d for d in sorted(defines)))
 open(os.path.join(stage,'Kbuild'),'w',encoding='utf-8').write('\n'.join(lines)+'\n')
 open(os.path.join(stage,'incs.txt'),'w',encoding='utf-8').write(' '.join('-I'+x for x in sorted(incs)))
 print('staged',built,'of',len(sel),'missing',missing)
