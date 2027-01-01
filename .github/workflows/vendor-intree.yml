@@ -109,12 +109,12 @@ jobs:
           echo "vendor filtered cfg: $(echo $EXTRA | wc -w)" | tee -a ../../intree-build.log
           make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" KCFLAGS="$VINC" $EXTRA Image 2>&1 | tee ../../intree-build.log || { echo 'Image 构建失败'; tail -80 ../../intree-build.log; exit 1; }
           # 契约驱动：按设备 vendor_dlkm 的 .ko 清单 stage 源码并生成显式 Kbuild
-          python3 "$GITHUB_WORKSPACE/scripts/stage-manifest-sources.py" audio "$GITHUB_WORKSPACE/manifest-audio" --symlink
+          python3 "$GITHUB_WORKSPACE/scripts/stage-manifest-sources.py" audio "$GITHUB_WORKSPACE/manifest-audio" --flat
           EXTRA=""
           for f in vendor/qcom/audio-kernel.configs; do [ -f "$f" ] || continue; for c in $(cat "$f"); do EXTRA="$EXTRA ${c%=*}=y"; done; done
           echo "manifest cfg: $(echo $EXTRA | wc -w)" | tee -a ../../intree-build.log
           WS="$GITHUB_WORKSPACE"
-          INC="-I$WS/manifest-audio/src/sm8850-modules/qcom/opensource/audio-kernel/include -I$WS/manifest-audio/src/sm8850-modules/qcom/opensource/audio-kernel -I$WS/manifest-audio/src/kernel-sm8850/include"
+          INC="$(cat "$WS/manifest-audio/incs.txt") -I$WS/manifest-audio/src/sm8850-modules/qcom/opensource/audio-kernel/include -I$WS/manifest-audio/src/kernel-sm8850/include"
           make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" KCFLAGS="$VINC $INC" $EXTRA M="$WS/manifest-audio" modules 2>&1 | tee -a ../../intree-build.log || { echo 'manifest 构建失败'; tail -80 ../../intree-build.log; exit 1; }
           echo '== 产出的厂商模块:'
           find "$WS/manifest-audio" -name '*.ko' | head -60
