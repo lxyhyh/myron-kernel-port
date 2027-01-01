@@ -102,6 +102,16 @@ for r in sel:
         dst=os.path.join(stage,fn)
         if os.path.lexists(dst): os.unlink(dst)
         shutil.copy2(f,dst)
+        # 复制同目录头文件到 stage 并应用 fixup（quoted include 优先命中）
+        for hf in os.listdir(d):
+            if not hf.endswith('.h'): continue
+            hdst=os.path.join(stage,hf)
+            if os.path.lexists(hdst): continue
+            shutil.copy2(os.path.join(d,hf), hdst)
+            try:
+                import subprocess
+                subprocess.run(['python3', os.path.join(ROOT,'scripts/vendor-manifest-fixups.py'), hdst], check=False)
+            except Exception: pass
         try:
             import subprocess
             subprocess.run(['python3', os.path.join(ROOT,'scripts/vendor-manifest-fixups.py'), dst], check=False)
