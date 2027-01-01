@@ -39,7 +39,11 @@ for r in sel:
     for fn,f in files:
         dst=os.path.join(stage,fn)
         if os.path.lexists(dst): os.unlink(dst)
-        os.symlink(f,dst)
+        shutil.copy2(f,dst)
+        try:
+            import subprocess
+            subprocess.run(['python3', os.path.join(ROOT,'scripts/vendor-manifest-fixups.py'), dst], check=False)
+        except Exception: pass
     lines.append('obj-m += %s.o' % name)
     if len(files)>1 or files[0][0] != name+'.c':
         lines.append('%s-y := %s' % (name, ' '.join(fn[:-2]+'.o' for fn,_ in files)))
