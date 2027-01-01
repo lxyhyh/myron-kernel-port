@@ -169,6 +169,7 @@ if 'trees' in parts2:
         try: bt=open(bz,encoding='utf-8',errors='replace').read()
         except OSError: continue
         for mm2 in re.finditer(r'CONFIG_[A-Z0-9_]+', bt): flags.add('-D'+mm2.group(0))
+if name=='msm-eva': flags.add('-include '+os.path.join(d,'cvp_comm_def.h'))
 open(os.path.join(stage,'flags.txt'),'w',encoding='utf-8').write(' '.join(sorted(flags)))
 open(os.path.join(stage,'Kbuild'),'w',encoding='utf-8').write('\n'.join(lines)+'\n')
 ordered=MOD_DIRS + [x for x in sorted(incs) if x not in MOD_DIRS]
