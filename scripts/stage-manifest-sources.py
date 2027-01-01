@@ -55,9 +55,27 @@ def objects_for(d,name):
                     for vv in vars_.get(mm.group(1),[]): outs.extend(x for x in vv.split() if x.endswith('.o'))
                 elif seg.endswith('.o'): outs.append(seg)
     seen=set(); return [o for o in outs if not (o in seen or seen.add(o))]
+def objects_for_naive(d,name):
+    p=os.path.join(d,'Kbuild')
+    if not os.path.exists(p): p=os.path.join(d,'Makefile')
+    if not os.path.exists(p): return []
+    vars_=collections.defaultdict(list)
+    for ln in open(p,encoding='utf-8',errors='replace').read().splitlines():
+        m=re.match(r'\s*([A-Za-z0-9_.-]+)\s*(?::=|\+=|=)\s*(.*)', ln)
+        if m and not m.group(1).startswith('obj-'): vars_[m.group(1)].append(m.group(2))
+    outs=[]
+    for k in (name+'-y',name+'-objs',name+'-m'):
+        for v in vars_.get(k,[]):
+            for seg in v.split():
+                mm=re.fullmatch(r'\$\(([A-Za-z0-9_.-]+)\)', seg)
+                if mm:
+                    for vv in vars_.get(mm.group(1),[]): outs.extend(x for x in vv.split() if x.endswith('.o'))
+                elif seg.endswith('.o'): outs.append(seg)
+    seen=set(); return [o for o in outs if not (o in seen or seen.add(o))]
 lines=['# manifest build: %s' % sub]; incs=set(); MOD_DIRS=[]; missing=0; built=0
 for r in sel:
     name=r['module']; d=os.path.join(ROOT,r['source_dir']); objs=objects_for(d,name)
+    if not objs: objs=objects_for_naive(d,name)
     src=os.path.join(d,name+'.c'); files=[]
     # 若 Kbuild 显式给出 name-y，按它分组；不要额外把 name.c 加进来（会导致重复 module_init）
     if not objs and os.path.exists(src): files=[(name+'.c', src)]
