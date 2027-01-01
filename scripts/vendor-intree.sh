@@ -20,9 +20,7 @@ cat > "$ACK/vendor/qcom/compat73.h" <<'HDR'
 #include <sound/soc.h>
 static inline unsigned int snd_soc_component_read32(struct snd_soc_component *c, unsigned int reg)
 {
-	unsigned int v = 0;
-	snd_soc_component_read(c, reg, &v);
-	return v;
+	return snd_soc_component_read(c, reg);
 }
 #endif
 #endif
