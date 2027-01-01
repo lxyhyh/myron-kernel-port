@@ -86,9 +86,11 @@ jobs:
         run: bash scripts/apply-series.sh --apply --tree trees/ack-7.3
 
       - name: Integrate vendor trees
+        if: ${{ inputs.as_modules != '1' }}
         run: VENDOR_AS_MODULES=${{ inputs.as_modules }} bash scripts/vendor-intree.sh ${{ inputs.modules }}
 
       - name: Show vendor Kbuild
+        if: ${{ inputs.as_modules != '1' }}
         run: |
           echo "== vendor/Kbuild"; cat trees/ack-7.3/vendor/Kbuild
           echo "== vendor/qcom/Kbuild"; cat trees/ack-7.3/vendor/qcom/Kbuild
