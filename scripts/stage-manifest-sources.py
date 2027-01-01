@@ -60,6 +60,9 @@ for d in list(incs):
             if os.path.basename(root2)=='include' and root2 not in REPO_INC: REPO_INC.add(root2)
             if depth_ok:=False: pass
 incs |= REPO_INC
+shim=os.path.join(stage,'shim','linux','slimbus')
+os.makedirs(shim,exist_ok=True)
+open(os.path.join(shim,'slimbus.h'),'w',encoding='utf-8').write('#include <linux/slimbus.h>\n')
 open(os.path.join(stage,'Kbuild'),'w',encoding='utf-8').write('\n'.join(lines)+'\n')
 open(os.path.join(stage,'incs.txt'),'w',encoding='utf-8').write(' '.join('-I'+x for x in sorted(incs)))
 defines=set()

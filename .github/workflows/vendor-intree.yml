@@ -114,8 +114,8 @@ jobs:
           for f in vendor/qcom/audio-kernel.configs; do [ -f "$f" ] || continue; for c in $(cat "$f"); do EXTRA="$EXTRA ${c%=*}=y"; done; done
           echo "manifest cfg: $(echo $EXTRA | wc -w)" | tee -a ../../intree-build.log
           WS="$GITHUB_WORKSPACE"
-          INC="-I$WS/trees/ack-7.3 -I$WS/trees/kernel-sm8850 -I$WS/trees/sm8850-socrepo -I$WS/trees/sm8850-modules/qcom/opensource/audio-kernel/include -I$WS/trees/sm8850-modules/qcom/opensource/audio-kernel/include/uapi/audio -I$WS/trees/sm8850-modules/qcom/opensource/bt-kernel/include $(cat "$WS/manifest-audio/incs.txt")"
-          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" KCFLAGS="$INC -Wno-missing-prototypes -Wno-unused-function -Wno-array-bounds -Wno-format -Wno-macro-redefined -include $WS/scripts/vendor-manifest-compat.h $(cat "$WS/manifest-audio/defines.txt")" $EXTRA M="$WS/manifest-audio" modules 2>&1 | tee -a ../../intree-build.log || { echo 'manifest 构建失败'; tail -80 ../../intree-build.log; exit 1; }
+          INC="-I$WS/trees/ack-7.3 -I$WS/trees/kernel-sm8850 -I$WS/trees/sm8850-socrepo -I$WS/trees/sm8850-modules/qcom/opensource/audio-kernel/include -I$WS/trees/sm8850-modules/qcom/opensource/audio-kernel/include/uapi/audio -I$WS/trees/sm8850-modules/qcom/opensource/bt-kernel/include -I$WS/manifest-audio/shim $(cat "$WS/manifest-audio/incs.txt")"
+          make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" KCFLAGS="$INC -Wno-missing-prototypes -Wno-unused-function -Wno-array-bounds -Wno-format -Wno-macro-redefined -Wno-misleading-indentation -Wno-unused-variable -Wno-unused-label -include $WS/scripts/vendor-manifest-compat.h $(cat "$WS/manifest-audio/defines.txt")" $EXTRA M="$WS/manifest-audio" modules 2>&1 | tee -a ../../intree-build.log || { echo 'manifest 构建失败'; tail -80 ../../intree-build.log; exit 1; }
           echo '== 产出的厂商模块:'
           find "$WS/manifest-audio" -name '*.ko' | head -60
           echo "ko 总数: $(find "$WS/manifest-audio" -name '*.ko' | wc -l)"
