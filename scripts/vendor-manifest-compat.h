@@ -21,6 +21,14 @@ static inline void vendor_hrtimer_init(struct hrtimer *t, clockid_t c, enum hrti
 #define hrtimer_init vendor_hrtimer_init
 #ifndef dev_cpu_latency_qos_update_request
 #define dev_cpu_latency_qos_update_request(req, val) cpu_latency_qos_update_request((req), (val))
+/* 厂商 qcom_scm 扩展：7.3 上游没有，编译期用桩，运行期返回 -ENODEV */
+struct vendor_scm_stub_skip;
+static inline int qcom_scm_get_tz_log_feat_id(u64 *v) { return -ENODEV; }
+static inline int qcom_scm_get_tz_feat_id_version(u64 id, u64 *v) { return -ENODEV; }
+static inline int qcom_scm_register_qsee_log_buf(phys_addr_t b, size_t l) { return -ENODEV; }
+static inline int qcom_scm_query_encrypted_log_feature(u64 *e) { return -ENODEV; }
+static inline int qcom_scm_request_encrypted_log(phys_addr_t b, size_t l, u32 id, bool a, bool c) { return -ENODEV; }
+static inline int qcom_scm_query_log_status(u64 *s) { return -ENODEV; }
 #endif
 #ifndef PIN_CONFIG_OUTPUT
 #define PIN_CONFIG_OUTPUT PIN_CONFIG_OUTPUT_ENABLE
