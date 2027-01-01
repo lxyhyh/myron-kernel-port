@@ -97,6 +97,9 @@ jobs:
           echo "== vendor/qcom/Kbuild"; cat trees/ack-7.3/vendor/qcom/Kbuild
           echo "== audio Kbuild"; head -5 trees/ack-7.3/vendor/qcom/audio-kernel/Kbuild
 
+      - name: Normalize vendor headers
+        run: python3 scripts/fixup-tree.py trees/sm8850-modules && python3 scripts/fixup-tree.py trees/kernel-sm8850 && python3 scripts/fixup-tree.py trees/sm8850-socrepo
+
       - name: Configure (4k)
         run: bash scripts/build-config.sh 4k --ci --resolve --tree trees/ack-7.3
 
