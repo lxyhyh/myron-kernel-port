@@ -11,15 +11,41 @@ SKIP={'frpc-adsprpc','qcom_q6v5_pas'}
 only=[a.split('=',1)[1] for a in sys.argv if a.startswith('--only=')]
 if only: rows=[r for r in rows if r['module'] in only]
 sel=[r for r in rows if r['status']=='mapped' and subs.get(r['module'])==sub and r['module'] not in SKIP]
+CFG=set()
+for bz in (os.path.join(ROOT,'trees/sm8850-modules/qcom/opensource/audio-kernel/build/canoe.bzl'),):
+    if os.path.exists(bz):
+        for m in re.finditer(r'CONFIG_[A-Z0-9_]+', open(bz,encoding='utf-8',errors='replace').read()): CFG.add(m.group(0))
+def _eval(lines, ctx):
+    stack=[]
+    for ln in lines:
+        st=ln.strip()
+        m=re.match(r'ifdef\s+(\S+)', st)
+        if m: stack.append(ctx.get(m.group(1),'')!=''); yield False, ln; continue
+        m=re.match(r'ifndef\s+(\S+)', st)
+        if m: stack.append(ctx.get(m.group(1),'')==''); yield False, ln; continue
+        m=re.match(r'ifeq\s*\(\s*\$\(([A-Za-z0-9_.-]+)\)\s*,\s*([^)]*)\)', st)
+        if m: stack.append(ctx.get(m.group(1),'')==m.group(2).strip()); yield False, ln; continue
+        m=re.match(r'ifneq\s*\(\s*\$\(([A-Za-z0-9_.-]+)\)\s*,\s*([^)]*)\)', st)
+        if m: stack.append(ctx.get(m.group(1),'')!=m.group(2).strip()); yield False, ln; continue
+        if st=='else' and stack: stack[-1]=not stack[-1]; yield False, ln; continue
+        m=re.match(r'else\s+(ifeq|ifneq)\s*\(\s*\$\(([A-Za-z0-9_.-]+)\)\s*,\s*([^)]*)\)', st)
+        if m and stack:
+            eq=(ctx.get(m.group(2),'')==m.group(3).strip()); stack[-1]=eq if m.group(1)=='ifeq' else (not eq); yield False, ln; continue
+        if st=='endif' and stack: stack.pop(); yield False, ln; continue
+        yield all(stack), ln
 def objects_for(d,name):
     p=os.path.join(d,'Kbuild')
     if not os.path.exists(p): p=os.path.join(d,'Makefile')
     if not os.path.exists(p): return []
-    s=open(p,encoding='utf-8',errors='replace').read()
-    vars_=collections.defaultdict(list)
-    for ln in s.splitlines():
+    ctx={s:'y' for s in CFG}; ctx['MODNAME']=''
+    vars_=collections.defaultdict(list); objok=None
+    for act, ln in _eval(open(p,encoding='utf-8',errors='replace').read().splitlines(), ctx):
+        if not act: continue
         m=re.match(r'\s*([A-Za-z0-9_.-]+)\s*(?::=|\+=|=)\s*(.*)', ln)
-        if m and not m.group(1).startswith('obj-'): vars_[m.group(1)].append(m.group(2))
+        if m and not m.group(1).startswith('obj-'):
+            vars_[m.group(1)].append(m.group(2)); ctx[m.group(1)]=m.group(2).strip()
+        m2=re.match(r'\s*obj-[^=]*=\s*(.*)', ln)
+        if m2 and objok is None and name+'.o' in m2.group(1).split(): objok=True
     outs=[]
     for k in (name+'-y',name+'-objs',name+'-m'):
         for v in vars_.get(k,[]):

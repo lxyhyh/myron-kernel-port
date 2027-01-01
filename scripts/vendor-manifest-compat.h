@@ -10,6 +10,7 @@
 /* 厂商下行的 jack 位（上游 7.3 没有，值沿用高通 msm 内核） */
 #ifndef SND_JACK_OC_HPHL
 #define SND_JACK_OC_HPHL 0x0040
+#define msm_cpuidle_get_deep_idle_latency() 0
 #endif
 #ifndef SND_JACK_OC_HPHR
 #define SND_JACK_OC_HPHR 0x0080
