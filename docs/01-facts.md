@@ -8,7 +8,7 @@
 | --- | --- |
 | 型号 | Redmi 25102RK69C（Redmi K90 Pro Max） |
 | 代号 | myron |
-| SoC 平台 | qcom（canoe / SM8750 系列，见厂商构建配置） |
+| SoC 平台 | Qualcomm SM8850（平台代号 canoe；手机实测 ro.soc.model=SM8850、ro.board.platform=canoe） |
 | Android | 17（SDK 37） |
 | 运行内核 | `6.12.69-android16-6-g43b5ab7e247d-abogki561813157-4k` |
 | 页大小 | 4096（`getconf PAGESIZE`） |

@@ -1,6 +1,6 @@
 # myron-kernel-port
 
-Redmi K90 Pro Max（代号 myron，SM8750/canoe）的内核工程：把内核基线从当前 6.12 GKI 升级到 Linux 主线 v7.3，并在同一份源码里支持 4KB / 16KB 页面大小。
+Redmi K90 Pro Max（代号 myron，SM8850/canoe）的内核工程：把内核基线从当前 6.12 GKI 升级到 Linux 主线 v7.3，并在同一份源码里支持 4KB / 16KB 页面大小。
 
 项目结构是「主线基线 + 分层配置 + 可重放脚本 + 云端 CI」：仓库里只放工程文件（配置、脚本、文档、CI），Linux 源码树和小米厂商源码树由脚本按版本拉取，不提交进 git。
 
