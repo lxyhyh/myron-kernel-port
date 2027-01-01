@@ -48,6 +48,10 @@ for m in "${MODULES[@]}"; do
     grep -rhoE 'obj-\$\((CONFIG_[A-Z0-9_]+)\)' "$dst" --include=Kbuild --include=Makefile 2>/dev/null \
       | sed -E 's/.*\((CONFIG_[A-Z0-9_]+)\).*/\1=m/' | sort -u > "$ACK/vendor/qcom/$m.configs" || true
     touch "$ACK/vendor/qcom/$m.configs"
+    # 模块模式下把 obj-$(CONFIG_X) 全部改为 obj-m：避免配置开关不生效导致模块缺失
+    find "$dst" -name Kbuild -o -name Makefile | while read -r f2; do
+      sed -i -E 's/^([[:space:]]*)obj-\$\(CONFIG_[A-Za-z0-9_]+\)([[:space:]]*\+?=)/\1obj-m\2/' "$f2"
+    done
     python3 "$ROOT/scripts/dedupe-kbuild.py" "$dst" >/dev/null 2>&1 || true
     log "已转换为模块构建: $m（配置开关 $(wc -l < "$ACK/vendor/qcom/$m.configs") 个）"
   fi
