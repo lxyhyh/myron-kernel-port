@@ -39,7 +39,8 @@ def objects_for(d,name):
     if not os.path.exists(p): return []
     ctx={s:'y' for s in CFG}; ctx['MODNAME']=''
     vars_=collections.defaultdict(list); objok=None
-    for act, ln in _eval(open(p,encoding='utf-8',errors='replace').read().splitlines(), ctx):
+    _txt = open(p,encoding='utf-8',errors='replace').read().replace('\\\n',' ')
+    for act, ln in _eval(_txt.splitlines(), ctx):
         if not act: continue
         m=re.match(r'\s*([A-Za-z0-9_.-]+)\s*(?::=|\+=|=)\s*(.*)', ln)
         if m and not m.group(1).startswith('obj-'):
@@ -60,7 +61,7 @@ def objects_for_naive(d,name):
     if not os.path.exists(p): p=os.path.join(d,'Makefile')
     if not os.path.exists(p): return []
     vars_=collections.defaultdict(list)
-    for ln in open(p,encoding='utf-8',errors='replace').read().splitlines():
+    for ln in open(p,encoding='utf-8',errors='replace').read().replace('\\\n',' ').splitlines():
         m=re.match(r'\s*([A-Za-z0-9_.-]+)\s*(?::=|\+=|=)\s*(.*)', ln)
         if m and not m.group(1).startswith('obj-'): vars_[m.group(1)].append(m.group(2))
     outs=[]
@@ -96,6 +97,7 @@ for r in sel:
         if os.path.exists(c): files.append(('%s_%d.c' % (name,i), c))
     if not files: missing+=1; lines.append('# MISSING %s' % name); continue
     built+=1; incs.add(d); MOD_DIRS.append(d)
+    for fn,f2 in files: incs.add(os.path.dirname(f2))
     for fn,f in files:
         dst=os.path.join(stage,fn)
         if os.path.lexists(dst): os.unlink(dst)
