@@ -1,6 +1,6 @@
 # 已产出 7.3 .ko 的模块
 
-共 218 个（按设备 402 个 .ko 契约映射后编译成功）
+共 219 个（按设备 402 个 .ko 契约映射后编译成功）
 
 ## audio（34）
 - `adsp_loader_dlkm`
@@ -241,11 +241,12 @@
 - `qcom_pd_mapper`
 - `repeater-qti-pmic-eusb2`
 
-## wlan（7）
+## wlan（8）
 - `cnss2`
 - `cnss_nl`
 - `cnss_prealloc`
 - `cnss_utils`
 - `icnss2`
 - `radio-i2c-rtc6226-qca`
+- `rmnet_wlan`
 - `wlan_firmware_service`
