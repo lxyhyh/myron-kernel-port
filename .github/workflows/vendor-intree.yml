@@ -161,8 +161,7 @@ jobs:
           done
           echo "ok=$OKN failed:$FAILED" | tee -a ../../intree-build.log
           echo "ko 总数: $(find "$WS/mm" -name '*.ko' | wc -l)" | tee -a ../../intree-build.log
-          echo '== 产出的厂商模块:'
-          find vendor/qcom -name '*.ko' | head -60
+          echo "== done"
           echo "ko 总数: $(find vendor/qcom -name '*.ko' | wc -l)"
 
       - name: Upload build log
