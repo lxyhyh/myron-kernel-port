@@ -139,8 +139,9 @@ for r in sel:
             subprocess.run(['python3', os.path.join(ROOT,'scripts/vendor-manifest-fixups.py'), dst], check=False)
         except Exception: pass
     lines.append('obj-m += %s.o' % name)
-    if len(files)>1 or files[0][0] != name+'.c':
-        lines.append('%s-y := %s' % (name, ' '.join(fn[:-2]+'.o' for fn,_ in files)))
+    deps=[fn[:-2]+'.o' for fn,_ in files if fn != name+'.c']
+    if deps:
+        lines.append('%s-y := %s' % (name, ' '.join(deps)))
 # 收集厂商仓库 include 目录
 REPO_INC=set()
 for d in list(incs):
