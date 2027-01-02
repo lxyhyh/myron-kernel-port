@@ -171,6 +171,8 @@ if 'trees' in parts2:
         try: bt=open(bz,encoding='utf-8',errors='replace').read()
         except OSError: continue
         for mm2 in re.finditer(r'CONFIG_[A-Z0-9_]+', bt): flags.add('-D'+mm2.group(0))
+if name.startswith(('cnss','icnss')):
+    flags.add('-DCONFIG_PCI_MSM=1')
 if name.startswith('coresight'):
     flags.add('-DCONFIG_CORESIGHT_CSR=1')
     flags.add('-DCONFIG_CORESIGHT=1')
