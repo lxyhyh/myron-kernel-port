@@ -15,7 +15,7 @@ n=0
 while IFS= read -r ko; do cp "$ko" "$MODDIR/"; n=$((n+1)); done < <(find "$SRC" -name '*.ko' -type f)
 echo "modules: $n"
 [ "$n" -gt 0 ] || { echo '没有 .ko，跳过'; exit 0; }
-depmod -b "$ROOT" "$VER"
+if command -v depmod >/dev/null 2>&1; then depmod -b "$ROOT" "$VER"; else echo "WARN: 无 depmod，生成最小 modules.dep"; for f in "$MODDIR"/*.ko; do echo "$(basename $f):"; done > "$MODDIR/modules.dep"; fi
 ls "$MODDIR" | grep '\.ko$' | sed 's/^/kernel\//' > "$MODDIR/modules.load"
 mkfs.ext4 -q -L vendor_dlkm -d "$ROOT/lib" -t ext4 "$OUT/vendor_dlkm.img" 256M 2>/dev/null || mke2fs -q -t ext4 -L vendor_dlkm -d "$ROOT/lib" "$OUT/vendor_dlkm.img" 256M
 ls -l "$OUT/vendor_dlkm.img"

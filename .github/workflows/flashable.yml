@@ -1,0 +1,65 @@
+name: Assemble flashable images
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: 'kernel-build 的 run id'
+        required: true
+      module_runs:
+        description: '模块构建 run id（空格分隔，可多个）'
+        required: false
+        default: ''
+
+jobs:
+  assemble:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends e2fsprogs kmod zip
+
+      - name: Download kernel build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p build
+          gh run download "${{ inputs.build_run_id }}" --repo "$GITHUB_REPOSITORY" --name kernel-4k --dir build
+          find build -name Image -o -name 'boot-*.img' | head
+
+      - name: Download vendor modules
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p mods
+          for rid in ${{ inputs.module_runs }}; do
+            mkdir -p "mods/$rid"
+            gh run download "$rid" --repo "$GITHUB_REPOSITORY" --dir "mods/$rid" || true
+          done
+          find mods -name '*.ko' | wc -l
+
+      - name: Assemble vendor_dlkm
+        run: |
+          IMG=$(find build -name Image | head -1)
+          bash scripts/assemble-vendor-dlkm.sh mods "$IMG" out
+
+      - name: Package
+        run: |
+          mkdir -p pkg
+          cp $(find build -name 'boot-4k.img' | head -1) pkg/ 2>/dev/null || true
+          cp out/vendor_dlkm.img pkg/ 2>/dev/null || true
+          find mods -name '*.ko' -exec basename {} \; | sort > pkg/modules-list.txt
+          (cd pkg && zip -r ../myron-flashable-4k.zip .)
+          ls -l myron-flashable-4k.zip
+
+      - name: Upload package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: myron-flashable-4k
+          if-no-files-found: warn
+          path: |
+            myron-flashable-4k.zip
+            out/vendor_dlkm.img
