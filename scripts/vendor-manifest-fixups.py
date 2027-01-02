@@ -36,4 +36,6 @@ s=s.replace('snd_soc_dapm_kcontrol_component(', 'snd_soc_dapm_kcontrol_to_compon
 s=re.sub(r'^\s*\.of_node\s*=\s*[^,]+,\s*$', '', s, flags=re.M)
 # 7.3: thermal_of_cooling_device_register 增加 cdev_id 参数
 s=re.sub(r"thermal_of_cooling_device_register\(([^,()]+),\s*([^,()]+),\s*([^,()]+),\s*(&?[A-Za-z0-9_]+)\)", lambda m: "thermal_of_cooling_device_register(%s, 0, %s, %s, %s)" % (m.group(1), m.group(2), m.group(3), m.group(4)), s)
+# 7.3 移除了 ipv6_stub 间接调用
+s=s.replace('ipv6_stub->ipv6_dst_lookup_flow(', 'ip6_dst_lookup_flow(')
 if s!=o: open(p,'w',encoding='utf-8').write(s)
