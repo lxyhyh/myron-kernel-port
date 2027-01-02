@@ -6,7 +6,7 @@
 
 - in-tree 模式（vendor Makefile 原样）在 `qca-wifi-host-cmn/qdf`、`spectral/qca_spectral` 等目录报 `No rule to make target`；
 - 这些目录的对象列表由厂商 Makefile 变量在 Android 构建环境（`MODULE_DRM_MSM`、`KERNEL_BUILD`、defconfig 片段）下才展开，Kbuild 无法独立复现；
-- manifest 模式可编译部分平台模块（cnss_prealloc/cnss_utils/wlan_firmware_service 等 4 个），但 `cnss2`/`icnss2` 存在重复定义与 qmi 类型冲突。
+- **更新（round 55）**：wlan 已到 7/10——`cnss2`、`icnss2`、`cnss_nl`、`cnss_prealloc`、`cnss_utils`、`radio-i2c-rtc6226-qca`、`wlan_firmware_service` 均产出 `.ko`；剩余 `cnss_plat_ipc_qmi_svc`（重复定义）、`rmnet_wlan`（`ipv6_stub` 已从 7.3 移除）、`spi_cnss_proto`（缺 `spi_stub_driver.h`，仓库内不存在）。
 
 ## 2. display（techpack display-drivers）
 
