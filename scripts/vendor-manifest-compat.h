@@ -32,19 +32,43 @@ static inline int qcom_scm_query_log_status(u64 *s) { return -ENODEV; }
 #undef MODULE_IMPORT_NS
 #define MODULE_IMPORT_NS(x)
 #define dev_cpu_latency_qos_remove_request(r) cpu_latency_qos_remove_request((r))
+#ifndef CONFIG_MHI_BUF_LEN
+#define CONFIG_MHI_BUF_LEN 0x4000
+#endif
 #endif
 #ifndef PIN_CONFIG_OUTPUT
 #define PIN_CONFIG_OUTPUT PIN_CONFIG_OUTPUT_ENABLE
+#ifndef CONFIG_MHI_BUF_LEN
+#define CONFIG_MHI_BUF_LEN 0x4000
+#endif
+#endif
+#ifndef CONFIG_MHI_BUF_LEN
+#define CONFIG_MHI_BUF_LEN 0x4000
 #endif
 #endif
 #ifndef CONFIG_SCHED_WALT_NR_CPUS
 #define CONFIG_SCHED_WALT_NR_CPUS 8
+#ifndef CONFIG_MHI_BUF_LEN
+#define CONFIG_MHI_BUF_LEN 0x4000
+#endif
+#endif
+#ifndef CONFIG_MHI_BUF_LEN
+#define CONFIG_MHI_BUF_LEN 0x4000
 #endif
 #endif
 #ifndef SND_JACK_OC_HPHR
 #define SND_JACK_OC_HPHR 0x0080
+#ifndef CONFIG_MHI_BUF_LEN
+#define CONFIG_MHI_BUF_LEN 0x4000
+#endif
 #endif
 #ifndef SND_JACK_UNSUPPORTED
 #define SND_JACK_UNSUPPORTED 0x0100
+#ifndef CONFIG_MHI_BUF_LEN
+#define CONFIG_MHI_BUF_LEN 0x4000
+#endif
+#endif
+#ifndef CONFIG_MHI_BUF_LEN
+#define CONFIG_MHI_BUF_LEN 0x4000
 #endif
 #endif
