@@ -1,6 +1,6 @@
 # 已产出 7.3 .ko 的模块
 
-共 198 个（按设备 402 个 .ko 契约映射后编译成功）
+共 202 个（按设备 402 个 .ko 契约映射后编译成功）
 
 ## audio（34）
 - `adsp_loader_dlkm`
@@ -72,7 +72,7 @@
 - `rmnet_sch`
 - `ucsi_qti_glink`
 
-## other（108）
+## other（111）
 - `audpkt_ion_dlkm`
 - `boot_stats`
 - `bq27z561`
@@ -83,6 +83,7 @@
 - `cpu_mpam`
 - `cpucp_log`
 - `dcc_v2`
+- `ddr_cdev`
 - `debugcc-alor`
 - `debugcc-chora`
 - `debugcc-sm4450`
@@ -165,8 +166,10 @@
 - `qti-ocp-notifier`
 - `qti_amoled_ecm`
 - `qti_cpufreq_cdev`
+- `qti_devfreq_cdev`
 - `qti_dynamic_hw_trip`
 - `qti_ptd_share`
+- `qti_userspace_cdev`
 - `rdbg`
 - `reboot-mode`
 - `sc8581`
@@ -182,7 +185,7 @@
 - `sysmon_subsystem_stats`
 - `tfa98xx_dlkm`
 
-## power（10）
+## power（11）
 - `charger-ulog-glink`
 - `charger_partition`
 - `mca_charger_thermal`
@@ -190,6 +193,7 @@
 - `qcom-amoled-regulator`
 - `qcom-pmic-ecid`
 - `qpnp-lcdb-regulator`
+- `qti_battery_debug`
 - `qti_power_telemetry`
 - `spmi-pmic-arb-debug`
 - `spmi-pmic-err-debug`
