@@ -10,7 +10,7 @@
 
 - 基线：ACK android18-7.3-lts（Linux 7.3，含 Android 平台层）；
 - 设备实测：SM8850 / canoe / Android 17 / 6.12.69-android16-6 / 4K 页；
-- CI：`kernel-build` 4K、16K 均成功；`boot-smoke` 在 QEMU(TCG) 上 4K/16K 均输出 `BOOT_TEST_OK`。
+- CI：`kernel-build` 4K、16K 均成功；`boot-smoke` 4K 通过，**16K 当前失败**（内核在 late-init 阶段挂住，日志行数 600–900s 不再增长，非 SMP/initramfs 问题，待查）。
 
 ## 3. 可刷镜像
 
