@@ -3,7 +3,7 @@
 import csv, os, re, sys, shutil, collections
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sub=sys.argv[1]; stage=sys.argv[2]; flat='--flat' in sys.argv
-SKIP_SRC=('legacy',)
+SKIP_SRC=('legacy','pci_qcom') if False else ('legacy',)
 os.makedirs(stage, exist_ok=True)
 rows=list(csv.DictReader(open(os.path.join(ROOT,'docs/data/module-build-map.csv'),encoding='utf-8')))
 subs={r['module']:r['subsystem'] for r in csv.DictReader(open(os.path.join(ROOT,'docs/data/modules.csv'),encoding='utf-8'))}
@@ -76,6 +76,7 @@ def objects_for_naive(d,name):
                 elif seg.endswith('.o'): outs.append(seg)
     seen=set(); return [o for o in outs if not (o in seen or seen.add(o))]
 lines=['# manifest build: %s' % sub]; incs=set(); MOD_DIRS=[]; missing=0; built=0
+MODULE_SKIP={'cnss2':('pci_qcom','pci_qcom_ecam')}
 for r in sel:
     name=r['module']; d=os.path.join(ROOT,r['source_dir']); objs=objects_for(d,name)
     naive=objects_for_naive(d,name)
@@ -93,8 +94,9 @@ for r in sel:
     # 若 Kbuild 显式给出 name-y，按它分组；不要额外把 name.c 加进来（会导致重复 module_init）
     if not objs and os.path.exists(src): files=[(name+'.c', src)]
     if os.path.exists(src): files=[(name+'.c', src)]
+    _skip=SKIP_SRC+MODULE_SKIP.get(name,())
     for i,o in enumerate(objs):
-        if any(x in o for x in SKIP_SRC): continue
+        if any(x in o for x in _skip): continue
         c=os.path.join(d,o[:-2]+'.c')
         if os.path.exists(c): files.append(('%s_%d.c' % (name,i), c))
     if not files: missing+=1; lines.append('# MISSING %s' % name); continue
