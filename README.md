@@ -10,7 +10,7 @@ Redmi K90 Pro Max（代号 myron，SM8850/canoe）的内核工程：把内核基
 | --- | --- |
 | 基线源码 | ACK android18-7.3-lts（Linux 7.3） |
 | 4K / 16K 内核镜像 | CI 构建通过 |
-| QEMU 启动冒烟 | 4K/16K 均 BOOT_TEST_OK |
+| QEMU 启动冒烟 | 4K 通过；**16K 失败**（late-init 挂住，已记录） |
 | 厂商模块 .ko | 227 个（清单见 docs/data/modules-built.md） |
 | touch / camera / power / thermal | 全部通过（2/2、2/2、17/17、3/3） |
 | display | 2/3（msm_drm 缺厂商私有头） |
