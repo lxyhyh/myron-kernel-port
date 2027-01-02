@@ -151,6 +151,8 @@ shim=os.path.join(stage,'shim','linux','slimbus')
 os.makedirs(shim,exist_ok=True)
 open(os.path.join(shim,'slimbus.h'),'w',encoding='utf-8').write('#include <linux/slimbus.h>\n')
 flags=set()
+for _s in CONFIG_SET:
+    flags.add('-D'+_s)
 for mk in ('Kbuild','Makefile'):
     mp=os.path.join(d,mk)
     if os.path.exists(mp):
