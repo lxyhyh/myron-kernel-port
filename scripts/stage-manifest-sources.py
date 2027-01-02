@@ -169,6 +169,9 @@ if 'trees' in parts2:
         try: bt=open(bz,encoding='utf-8',errors='replace').read()
         except OSError: continue
         for mm2 in re.finditer(r'CONFIG_[A-Z0-9_]+', bt): flags.add('-D'+mm2.group(0))
+if name.startswith('coresight'):
+    _cs=os.path.join(ROOT,'trees/kernel-sm8850/include/linux/coresight.h')
+    if os.path.exists(_cs): flags.add('-include '+_cs)
 if name in ('wcd_core_dlkm','wcd9xxx_dlkm'):
     _sl=os.path.join(ROOT,'trees/kernel-sm8850/drivers/slimbus/slimbus.h')
     if os.path.exists(_sl): flags.add('-include '+_sl)
