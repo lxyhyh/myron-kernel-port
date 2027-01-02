@@ -58,6 +58,8 @@ for m in "${MODULES[@]}"; do
     fi
     log "模块化: $m（平台配置 $(wc -l < "$ACK/vendor/qcom/$m.configs") 个）"
   fi
+  # 无 Kbuild 的目录用其 Makefile 作为 Kbuild（kbuild 只读 Kbuild）
+  find "$dst" -type d -exec sh -c '[ -f "$1/Makefile" ] && [ ! -f "$1/Kbuild" ] && cp "$1/Makefile" "$1/Kbuild"' _ {} \; 2>/dev/null || true
   log "已入树: vendor/qcom/$m"
 done
 
