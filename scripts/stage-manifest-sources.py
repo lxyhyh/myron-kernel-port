@@ -205,6 +205,7 @@ if name=='msm-eva':
     for cand in (os.path.join(d,'cvp_comm_def.h'), os.path.join(d,'eva','cvp_comm_def.h')):
         if os.path.exists(cand): flags.add('-include '+cand); break
 flags={x for x in flags if x!='-DCONFIG_EVA_TVM'}
+if name=='charger_partition': flags.add('-I'+os.path.join(ROOT,'trees/ack-7.3/drivers/scsi'))
 if name=='qti_pmic_glink':
     flags.add('-DCONFIG_QTI_PMIC_GLINK=1')
     flags.add('-include linux/of.h')

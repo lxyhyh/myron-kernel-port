@@ -42,4 +42,5 @@ s=re.sub(r"irq_domain_add_tree\(([^,]+),\s*([^)]+)\)", lambda m: "irq_domain_cre
 s=re.sub(r"((?:\w+_)?psy_\w+|psy_\w+)\.of_node\s*=\s*([^;]+);", lambda m: "%s.fwnode = of_fwnode_handle(%s);" % (m.group(1), m.group(2)), s)
 psvars=set(re.findall(r'struct power_supply_config\s+(\w+)', s))
 s=re.sub(r'(\w+)\.of_node\s*=\s*([^;]+);', lambda m: ('%s.fwnode = of_fwnode_handle(%s);' % (m.group(1), m.group(2))) if m.group(1) in psvars else m.group(0), s)
+s=s.replace('#include "drivers/scsi/sd.h"', '#include "sd.h"')
 if s!=o: open(p,'w',encoding='utf-8').write(s)
