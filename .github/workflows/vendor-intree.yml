@@ -8,6 +8,10 @@ on:
         description: '要入树的模块（空格分隔，如 audio-kernel）'
         required: true
         default: audio-kernel
+      mode:
+        description: 'manifest=intree'
+        required: false
+        default: 'manifest'
       subsystem:
         description: '子系统（audio/display/touch/camera/thermal）'
         required: false
@@ -87,8 +91,8 @@ jobs:
         run: bash scripts/apply-series.sh --apply --tree trees/ack-7.3
 
       - name: Integrate vendor trees
-        if: ${{ inputs.as_modules != '1' }}
-        run: VENDOR_AS_MODULES=${{ inputs.as_modules }} bash scripts/vendor-intree.sh ${{ inputs.modules }}
+        if: ${{ inputs.as_modules != '1' || inputs.mode == 'intree' }}
+        run: VENDOR_AS_MODULES=${{ inputs.as_modules }} VENDOR_INJECT=${{ inputs.mode == 'intree' && '1' || '0' }} bash scripts/vendor-intree.sh ${{ inputs.modules }}
 
       - name: Show vendor Kbuild
         if: ${{ inputs.as_modules != '1' }}
@@ -121,6 +125,15 @@ jobs:
           # 让内核自己跑一遍 modules，生成含全部导出符号的 Module.symvers（外部 M= 依赖它）
           make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" KCFLAGS="$VINC" modules >> ../../intree-build.log 2>&1 || { echo '内核 modules 构建失败'; tail -60 ../../intree-build.log; exit 1; }
           echo "Module.symvers: $(wc -l < Module.symvers 2>/dev/null || echo 0) 行" | tee -a ../../intree-build.log
+          if [ "${{ inputs.mode }}" = "intree" ]; then
+            EXTRA=""
+            for f in vendor/qcom/*.configs; do [ -f "$f" ] && EXTRA="$EXTRA $(cat "$f")"; done
+            echo "intree cfg: $(echo $EXTRA | wc -w)" | tee -a ../../intree-build.log
+            make -j"$(nproc)" ARCH=arm64 LLVM=1 CC="ccache clang" KCFLAGS="$VINC" $EXTRA modules 2>&1 | tee -a ../../intree-build.log || { echo intree失败; exit 1; }
+            find vendor/qcom -name "*.ko" | head -40
+            echo "ko 总数: $(find vendor/qcom -name "*.ko" | wc -l)"
+            exit 0
+          fi
           # 契约驱动：逐个模块 stage + fixup + 外部 M= 编译（模块目录优先 include，避免同名头冲突）
           WS="$GITHUB_WORKSPACE"
           BASEINC=""

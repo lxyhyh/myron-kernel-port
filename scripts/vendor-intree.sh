@@ -72,7 +72,7 @@ done
 
 # 根 Kbuild 注入 vendor/
 sed -i '/^obj-[ym][[:space:]]*+= vendor\//d' "$ACK/Kbuild"
-if [ "${VENDOR_AS_MODULES:-0}" != "1" ]; then
+if [ "${VENDOR_AS_MODULES:-0}" != "1" ] || [ "${VENDOR_INJECT:-0}" = "1" ]; then
 sed -i '/^obj-y[[:space:]]*+= crypto\//a obj-y += vendor/' "$ACK/Kbuild"
 grep -n 'vendor/' "$ACK/Kbuild" | head -2
 fi
