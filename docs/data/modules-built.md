@@ -1,6 +1,6 @@
 # 已产出 7.3 .ko 的模块
 
-共 202 个（按设备 402 个 .ko 契约映射后编译成功）
+共 203 个（按设备 402 个 .ko 契约映射后编译成功）
 
 ## audio（34）
 - `adsp_loader_dlkm`
@@ -185,7 +185,7 @@
 - `sysmon_subsystem_stats`
 - `tfa98xx_dlkm`
 
-## power（11）
+## power（12）
 - `charger-ulog-glink`
 - `charger_partition`
 - `mca_charger_thermal`
@@ -195,6 +195,7 @@
 - `qpnp-lcdb-regulator`
 - `qti_battery_debug`
 - `qti_power_telemetry`
+- `sc96281_charger`
 - `spmi-pmic-arb-debug`
 - `spmi-pmic-err-debug`
 
