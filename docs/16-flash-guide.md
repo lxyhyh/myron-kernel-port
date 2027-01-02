@@ -56,3 +56,8 @@ fastboot reboot
 - 官方 `boot.img` 头解析：`header_version=4`、`header_size=1584`、`page_size` 固定 4096；
 - 打包器 round-trip 已验证字段一致；
 - CI 冒烟仅验证 QEMU 内核启动，不代表真机可启动。
+
+## 6. 已验证的产物信息（CI 实测）
+
+- `boot-4k.img`：`kernel_size=43,454,976`、`ramdisk_size=277,991`、`header_version=4`、`header_size=1584`，文件大小 43,741,184（按 4096 对齐）；
+- 生成日志（run 53259990131）：`wrote out/boot-4k.img`，sha256 `b10eedb5d09c33946d0ae4d3e3715139e1b7ab32da638449b8982236c300498c`。
