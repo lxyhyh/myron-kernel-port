@@ -169,6 +169,9 @@ if 'trees' in parts2:
         try: bt=open(bz,encoding='utf-8',errors='replace').read()
         except OSError: continue
         for mm2 in re.finditer(r'CONFIG_[A-Z0-9_]+', bt): flags.add('-D'+mm2.group(0))
+if name in ('wcd_core_dlkm','wcd9xxx_dlkm'):
+    _sl=os.path.join(ROOT,'trees/kernel-sm8850/drivers/slimbus/slimbus.h')
+    if os.path.exists(_sl): flags.add('-include '+_sl)
 if name=='msm-eva':
     for cand in (os.path.join(d,'cvp_comm_def.h'), os.path.join(d,'eva','cvp_comm_def.h')):
         if os.path.exists(cand): flags.add('-include '+cand); break
