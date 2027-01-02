@@ -1,6 +1,6 @@
 # 已产出 7.3 .ko 的模块
 
-共 226 个（按设备 402 个 .ko 契约映射后编译成功）
+共 227 个（按设备 402 个 .ko 契约映射后编译成功）
 
 ## audio（34）
 - `adsp_loader_dlkm`
@@ -51,11 +51,12 @@
 - `drm_display_helper`
 - `msm_ext_display`
 
-## dma/heap（4）
+## dma/heap（5）
 - `bam_dma`
 - `gh_tlmm_vm_mem_access`
 - `heap_mem_ext_v01`
 - `memlat`
+- `smmu_proxy_dlkm`
 
 ## gpu（3）
 - `governor_gpubw_mon`
