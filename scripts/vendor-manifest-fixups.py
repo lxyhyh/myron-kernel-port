@@ -34,4 +34,6 @@ s=re.sub(r'(\w+)\s*=\s*(cpu_latency_qos_add_request\()', r'\1 = 0; \2', s)
 s=s.replace('del_timer_sync(', 'timer_delete_sync(')
 s=s.replace('snd_soc_dapm_kcontrol_component(', 'snd_soc_dapm_kcontrol_to_component(')
 s=re.sub(r'^\s*\.of_node\s*=\s*[^,]+,\s*$', '', s, flags=re.M)
+# 7.3: thermal_of_cooling_device_register 增加 cdev_id 参数
+s=re.sub(r"thermal_of_cooling_device_register\(([^,()]+),\s*([^,()]+),\s*([^,()]+),\s*(&?[A-Za-z0-9_]+)\)", lambda m: "thermal_of_cooling_device_register(%s, 0, %s, %s, %s)" % (m.group(1), m.group(2), m.group(3), m.group(4)), s)
 if s!=o: open(p,'w',encoding='utf-8').write(s)
