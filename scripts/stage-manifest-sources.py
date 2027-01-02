@@ -172,6 +172,8 @@ if 'trees' in parts2:
         except OSError: continue
         for mm2 in re.finditer(r'CONFIG_[A-Z0-9_]+', bt): flags.add('-D'+mm2.group(0))
 if name.startswith('coresight'):
+    flags.add('-DCONFIG_CORESIGHT_CSR=1')
+    flags.add('-DCONFIG_CORESIGHT=1')
     _cs=os.path.join(ROOT,'trees/kernel-sm8850/include/linux/coresight.h')
     if os.path.exists(_cs): flags.add('-include '+_cs)
 if name in ('wcd_core_dlkm','wcd9xxx_dlkm'):
