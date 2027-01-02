@@ -1,6 +1,6 @@
 # 已产出 7.3 .ko 的模块
 
-共 221 个（按设备 402 个 .ko 契约映射后编译成功）
+共 222 个（按设备 402 个 .ko 契约映射后编译成功）
 
 ## audio（34）
 - `adsp_loader_dlkm`
@@ -223,8 +223,9 @@
 - `stm_heartbeat`
 - `stm_p_ost`
 
-## thermal（2）
+## thermal（3）
 - `mi_thermal_interface`
+- `qti_thermal_vendor_hooks`
 - `thermal_config`
 
 ## touch（2）
