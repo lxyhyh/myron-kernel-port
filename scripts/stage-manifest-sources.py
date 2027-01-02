@@ -204,13 +204,13 @@ if name=='msm-eva':
     for cand in (os.path.join(d,'cvp_comm_def.h'), os.path.join(d,'eva','cvp_comm_def.h')):
         if os.path.exists(cand): flags.add('-include '+cand); break
 flags={x for x in flags if x!='-DCONFIG_EVA_TVM'}
+if name=='qti_thermal_vendor_hooks': flags.add('-DCONFIG_QTI_THERMAL_VENDOR_HOOK=1')
 open(os.path.join(stage,'flags.txt'),'w',encoding='utf-8').write(' '.join(sorted(flags)))
 open(os.path.join(stage,'Kbuild'),'w',encoding='utf-8').write('\n'.join(lines)+'\n')
 ordered=MOD_DIRS + [x for x in sorted(incs) if x not in MOD_DIRS]
 open(os.path.join(stage,'incs.txt'),'w',encoding='utf-8').write(' '.join('-I'+x for x in ordered))
 SKIP_DEFINES={'CONFIG_AUDIO_QGKI','CONFIG_EVA_TVM'}
 defines=set()
-if name=='qti_thermal_vendor_hooks': flags.add('-DCONFIG_QTI_THERMAL_VENDOR_HOOK=1')
 scan_roots=[os.path.join(ROOT,'trees/sm8850-modules/qcom/opensource/audio-kernel'), os.path.join(ROOT,'trees/sm8850-modules/qcom/opensource/bt-kernel')]
 for sr in scan_roots:
     for dp,dn,fn in os.walk(sr):
