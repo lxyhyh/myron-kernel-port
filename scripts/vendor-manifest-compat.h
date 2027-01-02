@@ -71,4 +71,10 @@ static inline int qcom_scm_query_log_status(u64 *s) { return -ENODEV; }
 #ifndef CONFIG_MHI_BUF_LEN
 #define CONFIG_MHI_BUF_LEN 0x4000
 #endif
+/* 下游 qcom iommu 故障回调 API（7.3 上游无） */
+struct iommu_domain;
+static inline int qcom_iommu_set_fault_handler_irq(struct iommu_domain *d, void *h, void *t) { (void)d; (void)h; (void)t; return 0; }
+static inline int qcom_iommu_set_fault_handler(struct iommu_domain *d, void *h, void *t) { (void)d; (void)h; (void)t; return 0; }
+static inline int qcom_iommu_register_device_fault_handler_irq(struct device *dev, void *h, void *t) { (void)dev; (void)h; (void)t; return 0; }
+static inline int qcom_iommu_unregister_device_fault_handler_irq(struct device *dev) { (void)dev; return 0; }
 #endif
