@@ -185,6 +185,9 @@ if 'trees' in parts2:
         try: bt=open(bz,encoding='utf-8',errors='replace').read()
         except OSError: continue
         for mm2 in re.finditer(r'CONFIG_[A-Z0-9_]+', bt): flags.add('-D'+mm2.group(0))
+if name.startswith('cnss_plat_ipc'):
+    flags.add('-DCONFIG_CNSS_PLAT_IPC_QMI_SVC=1')
+    flags.add('-DCONFIG_CNSS_UTILS=1')
 if name.startswith(('cnss','icnss')):
     _rp=os.path.join(ROOT,'trees/kernel-sm8850/include/linux/remoteproc/qcom_rproc.h')
     if os.path.exists(_rp): flags.add('-include '+_rp)
