@@ -204,6 +204,7 @@ if name=='msm-eva':
     for cand in (os.path.join(d,'cvp_comm_def.h'), os.path.join(d,'eva','cvp_comm_def.h')):
         if os.path.exists(cand): flags.add('-include '+cand); break
 flags={x for x in flags if x!='-DCONFIG_EVA_TVM'}
+if name=='qti_battery_charger': flags.add('-DCONFIG_QTI_BATTERY_CHARGER=1')
 if name=='qti_thermal_vendor_hooks':
     flags.add('-DCONFIG_QTI_THERMAL_VENDOR_HOOK=1')
     flags.add('-DCONFIG_QTI_THERMAL_VENDOR_HOOK_MODULE=1')
