@@ -1,6 +1,6 @@
 # 已产出 7.3 .ko 的模块
 
-共 203 个（按设备 402 个 .ko 契约映射后编译成功）
+共 207 个（按设备 402 个 .ko 契约映射后编译成功）
 
 ## audio（34）
 - `adsp_loader_dlkm`
@@ -62,10 +62,11 @@
 - `governor_msm_adreno_ro`
 - `gpucc-chora`
 
-## modem（8）
+## modem（9）
 - `mca_qcom_smem`
 - `qcom_glink_spss`
 - `qti-glink-adc`
+- `rmnet_aps`
 - `rmnet_offload`
 - `rmnet_perf`
 - `rmnet_perf_tether`
@@ -199,7 +200,8 @@
 - `spmi-pmic-arb-debug`
 - `spmi-pmic-err-debug`
 
-## security（3）
+## security（4）
+- `hdcp_qseecom_dlkm`
 - `qcrypto-msm_dlkm`
 - `qsee_ipc_irq_bridge`
 - `tz_log_dlkm`
@@ -231,6 +233,8 @@
 - `qcom_pd_mapper`
 - `repeater-qti-pmic-eusb2`
 
-## wlan（2）
+## wlan（4）
+- `cnss_prealloc`
+- `cnss_utils`
 - `radio-i2c-rtc6226-qca`
 - `wlan_firmware_service`
