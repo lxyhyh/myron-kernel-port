@@ -1,6 +1,6 @@
 # 已产出 7.3 .ko 的模块
 
-共 214 个（按设备 402 个 .ko 契约映射后编译成功）
+共 215 个（按设备 402 个 .ko 契约映射后编译成功）
 
 ## audio（34）
 - `adsp_loader_dlkm`
@@ -73,7 +73,7 @@
 - `rmnet_sch`
 - `ucsi_qti_glink`
 
-## other（118）
+## other（119）
 - `audpkt_ion_dlkm`
 - `boot_stats`
 - `bq27z561`
@@ -81,6 +81,7 @@
 - `camcc-chora`
 - `camcc-sm4450`
 - `core_hang_detect`
+- `coresight-csr`
 - `coresight-dummy`
 - `coresight-remote-etm`
 - `coresight-tgu`
