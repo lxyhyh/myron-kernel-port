@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """按 manifest 清单 stage 源码（flat 模式：源文件软链到单目录，外部 M= 可编）。"""
 import csv, os, re, sys, shutil, collections
+CONFIG_SET=set()
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sub=sys.argv[1]; stage=sys.argv[2]; flat='--flat' in sys.argv
 SKIP_SRC=('legacy','pci_qcom') if False else ('legacy',)
@@ -49,7 +50,9 @@ def objects_for(d,name):
         if m2 and objok is None and name+'.o' in m2.group(1).split(): objok=True
     outs=[]
     for k, vs in vars_.items():
-        if not (k in (name+'-y', name+'-objs', name+'-m') or (k.startswith(name+'-$(CONFIG_') and k.endswith(')'))): continue
+        if not (k in (name+'-y', name+'-objs', name+'-m')):
+            if not (k.startswith(name+'-$(CONFIG_') and k.endswith(')')): continue
+            if CONFIG_SET and k[len(name)+2:-1] not in CONFIG_SET: continue
         for v in vs:
             for seg in v.split():
                 mm=re.fullmatch(r'\$\(([A-Za-z0-9_.-]+)\)', seg)
@@ -67,7 +70,9 @@ def objects_for_naive(d,name):
         if m and not m.group(1).startswith('obj-'): vars_[m.group(1)].append(m.group(2))
     outs=[]
     for k, vs in vars_.items():
-        if not (k in (name+'-y', name+'-objs', name+'-m') or (k.startswith(name+'-$(CONFIG_') and k.endswith(')'))): continue
+        if not (k in (name+'-y', name+'-objs', name+'-m')):
+            if not (k.startswith(name+'-$(CONFIG_') and k.endswith(')')): continue
+            if CONFIG_SET and k[len(name)+2:-1] not in CONFIG_SET: continue
         for v in vs:
             for seg in v.split():
                 mm=re.fullmatch(r'\$\(([A-Za-z0-9_.-]+)\)', seg)
