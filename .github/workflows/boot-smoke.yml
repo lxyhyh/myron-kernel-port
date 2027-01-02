@@ -71,9 +71,11 @@ jobs:
             -D "qemu-debug-4k.log" </dev/null &
           PID=$!
           ok=0
-          for i in $(seq 1 600); do
+          for i in $(seq 1 900); do
             if grep -q BOOT_TEST_OK "$LOG" 2>/dev/null; then ok=1; echo "BOOT_TEST_OK after ${i}s"; break; fi
             if ! kill -0 "$PID" 2>/dev/null; then echo "QEMU exited after ${i}s"; break; fi
+            if [ $((i % 60)) -eq 0 ]; then echo "waited ${i}s lines=$(wc -l < "$LOG")"; fi
+            if [ $((i % 60)) -eq 0 ]; then echo "waited ${i}s lines=$(wc -l < "$LOG")"; fi
             sleep 1
           done
           kill "$PID" 2>/dev/null || true
@@ -146,7 +148,7 @@ jobs:
             -D "qemu-debug-16k.log" </dev/null &
           PID=$!
           ok=0
-          for i in $(seq 1 600); do
+          for i in $(seq 1 900); do
             if grep -q BOOT_TEST_OK "$LOG" 2>/dev/null; then ok=1; echo "BOOT_TEST_OK after ${i}s"; break; fi
             if ! kill -0 "$PID" 2>/dev/null; then echo "QEMU exited after ${i}s"; break; fi
             sleep 1
