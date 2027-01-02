@@ -5,6 +5,8 @@ pats=[
     (re.compile(r'MODULE_IMPORT_NS\([^)]*\);?\s*$', re.M), ''),
     (re.compile(r'strncpy\('), 'strscpy('),
     (re.compile(r'\bhrtimer_init\('), 'vendor_hrtimer_init('),
+    # 厂商 stub 写成 `...);` 后接 `{`，7.3 clang 视为非法
+    (re.compile(r'(static\s+(?:inline\s+)?[^;{}()]+\([^;{}()]*\));\n\{'), r'\1\n{'),
 ]
 n=0
 for dp,dn,fn in os.walk(root):
