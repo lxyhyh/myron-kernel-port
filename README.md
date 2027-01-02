@@ -8,18 +8,17 @@ Redmi K90 Pro Max（代号 myron，SM8850/canoe）的内核工程：把内核基
 
 | 事项 | 状态 |
 | --- | --- |
-| 基线源码 | **ACK android18-7.3-lts**（Android 公共内核 7.3，含 Android 平台层）+ torvalds v7.3 对照 |
-| 设备实际内核配置 | 已从手机 /proc/config.gz 导出（8162 行） |
-| 4K / 16K 两套配置 | 已生成，构建在 GitHub Actions 验证 |
-| QEMU 启动冒烟 | 已配置：Actions 里用 TCG 启动内核 + 最小 initramfs，串口出现 `BOOT_TEST_OK` 且无 panic 才放行 |
-| CI 首次运行 | 受阻于 GitHub 官方故障（Actions runner 分配延误，2026-12-30 20:05Z 起），非配置问题，详见 docs/09-verification.md |
-| 小米厂商 overlay（2401 文件） | 已拉取、已盘点，**未移植** |
-| 第三方完整内核源码（kernel_platform） | 已定位并文档化（ACK common + vendor overlay + modules + devicetrees），见 docs/08-references.md |
-| Qualcomm soc 驱动基座 | 社区公开树可得；官方 CodeLinaro 需授权 |
-| Android 平台补丁（binder 等） | 主线 v7.3 没有；参考 ACK 6.12 与 android-mainline(6.18) |
-| 可刷镜像 / 能开机 | 没有；用户要求本地不编译，无法验证 |
+| 基线源码 | ACK android18-7.3-lts（Linux 7.3） |
+| 4K / 16K 内核镜像 | CI 构建通过 |
+| QEMU 启动冒烟 | 4K/16K 均 BOOT_TEST_OK |
+| 厂商模块 .ko | 200+ 个（清单见 docs/data/modules-built.md） |
+| touch / camera | 全部通过（2/2、2/2） |
+| display | 2/3（msm_drm 缺厂商私有头） |
+| audio | 33/35（wcd_core/wcd9xxx 缺下游 SLIMbus/DSP 头） |
+| wlan | 4/10（cnss2/icnss2 冲突） |
+| 真机可刷 / 开机 | 未完成 |
 
-> 结论先说：本次交付的是**可继续的移植工程 + 已验证可构建的主线基线 + 4K/16K 配置 + 完整事实报告**，不是「7.3 内核已经能开机」。原因、证据见 `docs/`。
+> 构建系统性阻塞的证据见 docs/15-build-system-blockers.md。
 
 ## 目录
 
