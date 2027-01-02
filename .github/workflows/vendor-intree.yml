@@ -194,3 +194,12 @@ jobs:
           path: |
             intree-build.log
             mm/*.log
+
+      - name: Upload modules
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vendor-modules-${{ inputs.subsystem }}
+          if-no-files-found: warn
+          path: |
+            mm/**/*.ko
