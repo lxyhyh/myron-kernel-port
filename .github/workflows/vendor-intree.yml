@@ -124,6 +124,12 @@ jobs:
           # 契约驱动：逐个模块 stage + fixup + 外部 M= 编译（模块目录优先 include，避免同名头冲突）
           WS="$GITHUB_WORKSPACE"
           BASEINC=""
+          SHIM="$WS/wlan-inc"
+          mkdir -p "$SHIM/net" "$SHIM/soc/qcom"
+          for h in "$WS"/trees/sm8850-modules/qcom/opensource/wlan/platform/inc/*.h; do
+            ln -sf "$h" "$SHIM/net/$(basename "$h")"
+            ln -sf "$h" "$SHIM/soc/qcom/$(basename "$h")"
+          done
           BASEINC="$BASEINC -I$WS/trees/sm8850-socrepo -I$WS/scripts/vendor-shims -I$WS/trees/kernel-sm8850/include -I$WS/trees/kernel-sm8850/include/uapi -I$SHIM"
           BASEINC="$BASEINC -I$WS/trees/sm8850-socrepo/include -I$WS/trees/sm8850-socrepo/include/uapi -I$WS/trees/sm8850-modules/qcom/opensource/wlan/platform/inc -I$WS/trees/sm8850-modules/qcom/opensource/wlan/platform/cnss_utils"
           BASEINC="$BASEINC -I$WS/trees/sm8850-modules/qcom/opensource/wlan/platform/cnss_genl -I$WS/trees/sm8850-modules/qcom/opensource/securemsm-kernel/crypto-qti -I$WS/trees/sm8850-modules/qcom/opensource/datarmnet/core -I$WS/trees/sm8850-modules/qcom/opensource/eva-kernel/include"
@@ -136,12 +142,6 @@ jobs:
           BASEINC="$BASEINC -I$WS/trees/sm8850-modules/qcom/opensource/touch-drivers/qts -I$WS/trees/sm8850-modules/qcom/opensource/touch-drivers/synaptics_tcm2/qts"
           BASEINC="$BASEINC -I$WS/trees/sm8850-modules/qcom/opensource/dataipa/drivers/platform/msm/include/linux -I$WS/trees/sm8850-modules/qcom/opensource/dataipa/drivers/platform/msm/include -I$WS/trees/sm8850-modules/qcom/opensource/dataipa/drivers/platform/msm"
           BASEINC="$BASEINC -I$WS/trees/sm8850-modules/qcom/opensource/securemsm-kernel/include/linux -I$WS/trees/sm8850-modules/qcom/opensource/securemsm-kernel/include"
-          SHIM="$WS/wlan-inc"
-          mkdir -p "$SHIM/net" "$SHIM/soc/qcom"
-          for h in "$WS"/trees/sm8850-modules/qcom/opensource/wlan/platform/inc/*.h; do
-            ln -sf "$h" "$SHIM/net/$(basename "$h")"
-            ln -sf "$h" "$SHIM/soc/qcom/$(basename "$h")"
-          done
           mkdir -p "$WS/mm"
           MODS=$(python3 - "$WS" <<'PYSEL'
           import csv,sys,os
