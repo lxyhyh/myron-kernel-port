@@ -83,7 +83,14 @@ def objects_for_naive(d,name):
 lines=['# manifest build: %s' % sub]; incs=set(); MOD_DIRS=[]; missing=0; built=0
 MODULE_SKIP={'cnss2':('pci_qcom','pci_qcom_ecam')}
 for r in sel:
-    name=r['module']; d=os.path.join(ROOT,r['source_dir']); objs=objects_for(d,name)
+    name=r['module']; d=os.path.join(ROOT,r['source_dir'])
+    CONFIG_SET.clear()
+    import glob as _g4
+    for _dc in _g4.glob(os.path.join(d,'*canoe*defconfig')):
+        try: _dt=open(_dc,encoding='utf-8',errors='replace').read()
+        except OSError: continue
+        for _m in re.finditer(r'CONFIG_[A-Z0-9_]+=y', _dt): CONFIG_SET.add(_m.group(0).split('=')[0])
+    objs=objects_for(d,name)
     naive=objects_for_naive(d,name)
     def _init_count(objs):
         n=0
