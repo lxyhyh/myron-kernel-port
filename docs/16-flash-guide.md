@@ -61,3 +61,12 @@ fastboot reboot
 
 - `boot-4k.img`：`kernel_size=43,454,976`、`ramdisk_size=277,991`、`header_version=4`、`header_size=1584`，文件大小 43,741,184（按 4096 对齐）；
 - 生成日志（run 53259990131）：`wrote out/boot-4k.img`，sha256 `b10eedb5d09c33946d0ae4d3e3715139e1b7ab32da638449b8982236c300498c`。
+
+## 7. 厂商模块镜像（vendor_dlkm.img）
+
+- 新工作流 `flashable.yml` 汇总内核镜像与厂商 `.ko`，产出 `myron-flashable-4k.zip`：
+  - `boot-4k.img`（43,741,184 字节）
+  - `vendor_dlkm.img`（ext4，256M，`-L vendor_dlkm`）
+  - `modules-list.txt`（模块清单）
+- 首次实测（run 53270893288）：包大小 20 MB，含 2 个模块（`leds-qcom-flash.ko`、`msm-eva.ko`）；模块数会随移植推进增加。
+- 刷入方式（分区名以设备实际为准）：`fastboot flash vendor_dlkm vendor_dlkm.img`。
